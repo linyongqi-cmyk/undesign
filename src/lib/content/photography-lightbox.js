@@ -58,12 +58,21 @@ export function openPhotographyLightbox({
   const dialog = document.createElement('dialog');
   dialog.className = 'photography-lightbox';
   dialog.dataset.photographyLightbox = '';
+  dialog.tabIndex = -1;
   dialog.setAttribute('aria-label', '摄影图集放大预览');
   const closeButton = document.createElement('button');
   closeButton.type = 'button';
   closeButton.className = 'photography-lightbox-close';
   closeButton.setAttribute('aria-label', '关闭图片预览');
-  closeButton.textContent = '×';
+  const closeIcon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  closeIcon.setAttribute('viewBox', '0 0 24 24');
+  closeIcon.setAttribute('aria-hidden', 'true');
+  const closePathA = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  closePathA.setAttribute('d', 'M18 6 6 18');
+  const closePathB = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  closePathB.setAttribute('d', 'm6 6 12 12');
+  closeIcon.append(closePathA, closePathB);
+  closeButton.append(closeIcon);
   const stage = document.createElement('div');
   stage.className = 'photography-lightbox-stage';
   const layout = document.createElement('div');
@@ -85,12 +94,20 @@ export function openPhotographyLightbox({
   loading.className = 'photography-lightbox-loading';
   loading.setAttribute('role', 'status');
   loading.textContent = '加载中…';
+  const descriptionBody = document.createElement('div');
+  descriptionBody.className = 'photography-lightbox-description-body';
+  descriptionBody.hidden = true;
   const description = document.createElement('p');
   description.className = 'photography-lightbox-description text-style-paragraph';
-  description.hidden = true;
-  description.tabIndex = 0;
   description.id = 'photography-lightbox-description';
   applyTextStyle(description, descriptionStyle);
+  const descriptionTextNode = document.createElement('span');
+  const readMoreButton = document.createElement('button');
+  readMoreButton.type = 'button';
+  readMoreButton.className = 'photography-lightbox-read-more';
+  readMoreButton.textContent = 'Read more';
+  readMoreButton.hidden = true;
+  description.append(descriptionTextNode, readMoreButton);
   const descriptionToggle = document.createElement('button');
   descriptionToggle.type = 'button';
   descriptionToggle.className = 'photography-lightbox-description-toggle';
@@ -106,17 +123,37 @@ export function openPhotographyLightbox({
   descriptionIcon.append(descriptionArrow);
   descriptionToggle.append(descriptionIcon);
   descriptionToggle.hidden = true;
+
+  const reader = document.createElement('div');
+  reader.className = 'photography-lightbox-reader';
+  reader.dataset.open = 'false';
+  const readerPanel = document.createElement('div');
+  readerPanel.className = 'photography-lightbox-reader-panel';
+  readerPanel.setAttribute('role', 'region');
+  readerPanel.setAttribute('aria-label', '完整摄影说明');
+  const sheetHandle = document.createElement('button');
+  sheetHandle.type = 'button';
+  sheetHandle.className = 'photography-lightbox-sheet-handle';
+  sheetHandle.setAttribute('aria-label', '收起摄影说明');
+  sheetHandle.title = '收起摄影说明';
+  const readerText = document.createElement('p');
+  readerText.className = 'photography-lightbox-reader-text text-style-paragraph';
+  applyTextStyle(readerText, descriptionStyle);
+  readerPanel.append(sheetHandle, readerText);
+  reader.append(readerPanel);
+
   const loadError = document.createElement('span');
   loadError.className = 'photography-lightbox-error';
   loadError.setAttribute('role', 'status');
   loadError.hidden = true;
   frame.append(nextButton, loading, loadError);
   nextButton.append(image);
-  captionRow.append(descriptionToggle, description);
+  descriptionBody.append(description);
+  captionRow.append(descriptionToggle, descriptionBody);
   caption.append(captionRow);
   layout.append(frame, caption);
   stage.append(layout);
-  dialog.append(closeButton, stage);
+  dialog.append(closeButton, stage, reader);
   document.body.append(dialog);
 
   const scrollX = window.scrollX;
@@ -129,6 +166,47 @@ export function openPhotographyLightbox({
   document.documentElement.style.overflow = 'hidden';
   document.body.style.overflow = 'hidden';
 
+  let fullDescriptionText = '';
+
+  const syncReadMoreVisibility = () => {
+    if (descriptionBody.hidden || !fullDescriptionText) {
+      descriptionTextNode.textContent = fullDescriptionText;
+      readMoreButton.hidden = true;
+      return;
+    }
+    const style = getComputedStyle(description);
+    const fontSize = parseFloat(style.fontSize) || 14;
+    const lineHeight = parseFloat(style.lineHeight) || fontSize * 1.8;
+    const maxThreeLines = Math.ceil(lineHeight * 3) + 2;
+    descriptionTextNode.textContent = fullDescriptionText;
+    readMoreButton.hidden = true;
+    if (description.scrollHeight <= maxThreeLines) return;
+    readMoreButton.hidden = false;
+    let low = 0;
+    let high = fullDescriptionText.length;
+    let best = 0;
+    while (low <= high) {
+      const mid = (low + high) >> 1;
+      const candidate = fullDescriptionText.slice(0, mid).trimEnd();
+      descriptionTextNode.textContent = candidate ? `${candidate}… ` : '… ';
+      if (description.scrollHeight <= maxThreeLines) {
+        best = mid;
+        low = mid + 1;
+      } else {
+        high = mid - 1;
+      }
+    }
+    const finalText = fullDescriptionText.slice(0, best).trimEnd();
+    descriptionTextNode.textContent = finalText ? `${finalText}… ` : '… ';
+  };
+
+  const setReaderOpen = (nextOpen) => {
+    const open = Boolean(nextOpen) && Boolean(readerText.textContent);
+    readerPanel.style.transform = '';
+    readerPanel.style.transition = '';
+    reader.dataset.open = String(open);
+  };
+
   const resizeFrame = (aspect) => {
     const ratio = Number(aspect) > 0 ? Number(aspect) : 1;
     currentAspect = ratio;
@@ -136,32 +214,14 @@ export function openPhotographyLightbox({
     const isMobile = window.innerWidth <= 720;
     const descriptionWidth = isMobile ? '100%' : ratio > 1 ? '50%' : 'calc(100% - 24px)';
     const maxWidth = Math.max(120, window.innerWidth - 32);
-    let width = Math.min(maxWidth, Math.min(window.innerHeight * 0.7, window.innerHeight - 76) * ratio);
-    const measureDescriptionHeight = (measureWidth) => {
-      if (!hasDescription) return 0;
-      const wasHidden = description.hidden;
-      const previousVisibility = description.style.visibility;
-      caption.style.width = `${measureWidth}px`;
-      captionRow.style.width = descriptionWidth;
-      description.hidden = false;
-      description.style.visibility = 'hidden';
-      const measuredHeight = Math.min(description.getBoundingClientRect().height, window.innerHeight * 0.36);
-      description.hidden = wasHidden;
-      description.style.visibility = previousVisibility;
-      return measuredHeight;
-    };
-    for (let attempt = 0; attempt < 3; attempt += 1) {
-      const descriptionHeight = measureDescriptionHeight(width);
-      const captionSpace = hasDescription ? 8 + Math.max(24, descriptionHeight) : 0;
-      const maxHeight = Math.max(120, Math.min(window.innerHeight * 0.7, window.innerHeight - 76 - captionSpace));
-      const nextWidth = Math.min(maxWidth, maxHeight * ratio);
-      if (Math.abs(nextWidth - width) < 0.5) break;
-      width = nextWidth;
-    }
+    const captionReserve = hasDescription ? 108 : 0;
+    const maxHeight = Math.max(120, Math.min(window.innerHeight * 0.7, window.innerHeight - 76 - captionReserve));
+    const width = Math.min(maxWidth, maxHeight * ratio);
     frame.style.width = `${width}px`;
     frame.style.height = `${width / ratio}px`;
     caption.style.width = `${width}px`;
     captionRow.style.width = descriptionWidth;
+    syncReadMoreVisibility();
   };
 
   const preloadNext = () => {
@@ -185,10 +245,13 @@ export function openPhotographyLightbox({
     image.removeAttribute('src');
     loading.hidden = false;
     loadError.hidden = true;
-    description.textContent = descriptionText(item.photographyDescription);
-    const hasDescription = Boolean(description.textContent);
+    fullDescriptionText = descriptionText(item.photographyDescription);
+    descriptionTextNode.textContent = fullDescriptionText;
+    readerText.textContent = fullDescriptionText;
+    const hasDescription = Boolean(fullDescriptionText);
     const isDescriptionExpanded = hasDescription && descriptionExpanded;
-    description.hidden = !isDescriptionExpanded;
+    setReaderOpen(false);
+    descriptionBody.hidden = !isDescriptionExpanded;
     descriptionToggle.hidden = !hasDescription;
     descriptionToggle.setAttribute('aria-expanded', String(isDescriptionExpanded));
     descriptionToggle.setAttribute('aria-label', isDescriptionExpanded ? '隐藏摄影说明' : '显示摄影说明');
@@ -241,24 +304,69 @@ export function openPhotographyLightbox({
     if (!dialog.open || !['Escape', 'ArrowLeft', 'ArrowRight'].includes(event.key)) return;
     event.preventDefault();
     event.stopImmediatePropagation();
-    if (event.key === 'Escape') finish();
-    else if (orderedItems.length > 1) {
+    if (event.key === 'Escape') {
+      if (reader.dataset.open === 'true') setReaderOpen(false);
+      else finish();
+    } else if (reader.dataset.open !== 'true' && orderedItems.length > 1) {
       currentIndex = nextPhotographyImageIndex(currentIndex, event.key === 'ArrowRight' ? 1 : -1, orderedItems.length);
       showCurrent();
     }
   };
-  const onCancel = (event) => { event.preventDefault(); finish(); };
+  const onCancel = (event) => { event.preventDefault(); if (reader.dataset.open === 'true') setReaderOpen(false); else finish(); };
 
-  closeButton.addEventListener('click', finish);
-  descriptionToggle.addEventListener('click', () => {
+  const setDescriptionExpanded = (nextExpanded) => {
     if (descriptionToggle.hidden) return;
-    descriptionExpanded = !descriptionExpanded;
-    description.hidden = !descriptionExpanded;
+    descriptionExpanded = Boolean(nextExpanded);
+    descriptionBody.hidden = !descriptionExpanded;
     descriptionToggle.setAttribute('aria-expanded', String(descriptionExpanded));
     descriptionToggle.setAttribute('aria-label', descriptionExpanded ? '隐藏摄影说明' : '显示摄影说明');
     descriptionToggle.title = descriptionExpanded ? '隐藏摄影说明' : '显示摄影说明';
     descriptionArrow.setAttribute('d', descriptionExpanded ? 'M9 6l6 6-6 6' : 'M6 9l6 6 6-6');
+    syncReadMoreVisibility();
+  };
+
+  closeButton.addEventListener('click', finish);
+  descriptionToggle.addEventListener('click', () => setDescriptionExpanded(!descriptionExpanded));
+  readMoreButton.addEventListener('click', () => setReaderOpen(true));
+  reader.addEventListener('click', (event) => { if (event.target === reader) setReaderOpen(false); });
+
+  let dragStartY = 0;
+  let dragStartTime = 0;
+  let dragOffsetY = 0;
+  let dragPointerId = null;
+  let dragMoved = false;
+  sheetHandle.addEventListener('pointerdown', (event) => {
+    if (window.innerWidth > 1024 || reader.dataset.open !== 'true' || dragPointerId !== null) return;
+    dragPointerId = event.pointerId;
+    dragStartY = event.clientY;
+    dragStartTime = performance.now();
+    dragOffsetY = 0;
+    dragMoved = false;
+    readerPanel.style.transition = 'none';
+    sheetHandle.setPointerCapture?.(event.pointerId);
   });
+  sheetHandle.addEventListener('pointermove', (event) => {
+    if (event.pointerId !== dragPointerId) return;
+    const rawDy = event.clientY - dragStartY;
+    if (Math.abs(rawDy) > 4) dragMoved = true;
+    dragOffsetY = rawDy < 0 ? rawDy * 0.2 : rawDy;
+    readerPanel.style.transform = `translateY(${dragOffsetY}px)`;
+  });
+  const endSheetDrag = (event) => {
+    if (event.pointerId !== dragPointerId) return;
+    dragPointerId = null;
+    sheetHandle.releasePointerCapture?.(event.pointerId);
+    const elapsed = Math.max(1, performance.now() - dragStartTime);
+    const velocity = dragOffsetY / elapsed;
+    const sheetHeight = readerPanel.getBoundingClientRect().height || 240;
+    readerPanel.style.transition = '';
+    readerPanel.style.transform = '';
+    if (!dragMoved || dragOffsetY > sheetHeight * 0.4 || velocity > 0.45) {
+      setReaderOpen(false);
+    }
+  };
+  sheetHandle.addEventListener('pointerup', endSheetDrag);
+  sheetHandle.addEventListener('pointercancel', endSheetDrag);
   nextButton.addEventListener('click', () => {
     if (orderedItems.length <= 1) return;
     currentIndex = nextPhotographyImageIndex(currentIndex, 1, orderedItems.length);
@@ -274,7 +382,7 @@ export function openPhotographyLightbox({
   document.addEventListener('astro:before-swap', finish);
   dialog.showModal();
   activePhotographyLightbox = { dialog, close: finish };
-  closeButton.focus({ preventScroll: true });
+  dialog.focus({ preventScroll: true });
   showCurrent();
   return { close: finish, dialog };
 }
