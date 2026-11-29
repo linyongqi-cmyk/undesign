@@ -55,10 +55,15 @@ export function openPhotographyLightbox({
   const orderedItems = orderedIds.map((id) => byId.get(id)).filter(Boolean);
   let currentIndex = Math.max(0, orderedItems.findIndex((item) => item.id === String(startId)));
   let descriptionExpanded = false;
-  const dialog = document.createElement('dialog');
+  const backdrop = document.createElement('div');
+  backdrop.className = 'photography-lightbox-backdrop';
+  backdrop.setAttribute('aria-hidden', 'true');
+  const dialog = document.createElement('div');
   dialog.className = 'photography-lightbox';
   dialog.dataset.photographyLightbox = '';
   dialog.tabIndex = -1;
+  dialog.setAttribute('role', 'dialog');
+  dialog.setAttribute('aria-modal', 'true');
   dialog.setAttribute('aria-label', '摄影图集放大预览');
   const closeButton = document.createElement('button');
   closeButton.type = 'button';
@@ -154,10 +159,17 @@ export function openPhotographyLightbox({
   layout.append(frame, caption);
   stage.append(layout);
   dialog.append(closeButton, stage, reader);
-  document.body.append(dialog);
-
   const scrollX = window.scrollX;
   const scrollY = window.scrollY;
+  const syncBackdropBounds = () => {
+    const top = Math.max(0, scrollY - 120);
+    const height = Math.max(window.innerHeight, window.screen?.height || 0, document.documentElement.clientHeight) + 320;
+    backdrop.style.top = `${top}px`;
+    backdrop.style.height = `${height}px`;
+  };
+  syncBackdropBounds();
+  document.body.append(backdrop, dialog);
+
   const previousHtmlOverflow = document.documentElement.style.overflow;
   const previousBodyOverflow = document.body.style.overflow;
   let loadVersion = 0;
@@ -215,7 +227,8 @@ export function openPhotographyLightbox({
     const descriptionWidth = isMobile ? '100%' : ratio > 1 ? '50%' : 'calc(100% - 24px)';
     const maxWidth = Math.max(120, window.innerWidth - 32);
     const captionReserve = hasDescription ? 108 : 0;
-    const maxHeight = Math.max(120, Math.min(window.innerHeight * 0.7, window.innerHeight - 76 - captionReserve));
+    const viewportHeight = stage.clientHeight || window.innerHeight;
+    const maxHeight = Math.max(120, Math.min(viewportHeight * 0.7, viewportHeight - 76 - captionReserve));
     const width = Math.min(maxWidth, maxHeight * ratio);
     frame.style.width = `${width}px`;
     frame.style.height = `${width / ratio}px`;
@@ -275,7 +288,10 @@ export function openPhotographyLightbox({
     preloadNext();
   };
 
+  let relayoutFrame = 0;
   const relayout = () => {
+    relayoutFrame = 0;
+    syncBackdropBounds();
     const currentId = orderedItems[currentIndex]?.id;
     const nextIds = visualOrder(items, frameSelector || '.photography-detail-image');
     const nextItems = nextIds.map((id) => byId.get(id)).filter(Boolean);
@@ -283,25 +299,30 @@ export function openPhotographyLightbox({
     currentIndex = Math.max(0, orderedItems.findIndex((item) => item.id === currentId));
     resizeFrame(currentAspect || orderedItems[currentIndex]?.cropAspect || orderedItems[currentIndex]?.aspect || (image.naturalWidth / image.naturalHeight));
   };
+  const scheduleRelayout = () => {
+    if (relayoutFrame) return;
+    relayoutFrame = window.requestAnimationFrame(relayout);
+  };
 
   const finish = () => {
     if (finished) return;
     finished = true;
+    if (relayoutFrame) {
+      window.cancelAnimationFrame(relayoutFrame);
+      relayoutFrame = 0;
+    }
     if (activePhotographyLightbox?.dialog === dialog) activePhotographyLightbox = null;
     window.removeEventListener('keydown', onKeydown, true);
-    window.removeEventListener('resize', relayout);
+    window.removeEventListener('resize', scheduleRelayout);
     document.removeEventListener('astro:before-swap', finish);
-    dialog.removeEventListener('cancel', onCancel);
-    dialog.removeEventListener('close', finish);
-    dialog.close();
+    backdrop.remove();
     dialog.remove();
     document.documentElement.style.overflow = previousHtmlOverflow;
     document.body.style.overflow = previousBodyOverflow;
-    if (returnFocus?.isConnected) returnFocus.focus({ preventScroll: true });
     window.scrollTo(scrollX, scrollY);
   };
   const onKeydown = (event) => {
-    if (!dialog.open || !['Escape', 'ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+    if (finished || !dialog.isConnected || !['Escape', 'ArrowLeft', 'ArrowRight'].includes(event.key)) return;
     event.preventDefault();
     event.stopImmediatePropagation();
     if (event.key === 'Escape') {
@@ -312,7 +333,6 @@ export function openPhotographyLightbox({
       showCurrent();
     }
   };
-  const onCancel = (event) => { event.preventDefault(); if (reader.dataset.open === 'true') setReaderOpen(false); else finish(); };
 
   const setDescriptionExpanded = (nextExpanded) => {
     if (descriptionToggle.hidden) return;
@@ -365,22 +385,27 @@ export function openPhotographyLightbox({
       setReaderOpen(false);
     }
   };
+  const cancelSheetDrag = (event) => {
+    if (event.pointerId !== dragPointerId) return;
+    dragPointerId = null;
+    sheetHandle.releasePointerCapture?.(event.pointerId);
+    readerPanel.style.transition = '';
+    readerPanel.style.transform = '';
+  };
   sheetHandle.addEventListener('pointerup', endSheetDrag);
-  sheetHandle.addEventListener('pointercancel', endSheetDrag);
+  sheetHandle.addEventListener('pointercancel', cancelSheetDrag);
   nextButton.addEventListener('click', () => {
     if (orderedItems.length <= 1) return;
     currentIndex = nextPhotographyImageIndex(currentIndex, 1, orderedItems.length);
     showCurrent();
   });
+  backdrop.addEventListener('click', finish);
   dialog.addEventListener('click', (event) => {
     if (event.target === dialog || (event.target === stage && !frame.contains(event.target))) finish();
   });
-  dialog.addEventListener('cancel', onCancel);
-  dialog.addEventListener('close', finish);
   window.addEventListener('keydown', onKeydown, true);
-  window.addEventListener('resize', relayout, { passive: true });
+  window.addEventListener('resize', scheduleRelayout, { passive: true });
   document.addEventListener('astro:before-swap', finish);
-  dialog.showModal();
   activePhotographyLightbox = { dialog, close: finish };
   dialog.focus({ preventScroll: true });
   showCurrent();

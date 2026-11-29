@@ -31,6 +31,7 @@ function setupHomeCarousel() {
     refreshNavigationContrast();
   };
   hero.addEventListener('load', refreshNavigationContrast, { capture: true, signal });
+  window.addEventListener('resize', refreshNavigationContrast, { passive: true, signal });
   const navigation = document.querySelector('.home-layout .sidebar nav');
   if (navigation) navObserver.observe(navigation);
   showCover(randomInitial ? Math.floor(Math.random() * covers.length) : current);
@@ -80,4 +81,3 @@ function setupHomeCarousel() {
 
 setupHomeCarousel();
 document.addEventListener('astro:after-swap', setupHomeCarousel);
-window.addEventListener('resize', refreshNavigationContrast, { passive: true });
