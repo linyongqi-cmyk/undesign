@@ -1144,10 +1144,9 @@ const blockTypeLabels = {
   ResearchGroupBlock: '文字群组',
 };
 
-function MediaPlacementDrop({ children, disabled = false, id, sizing = false }) {
+function MediaPlacementDrop({ children, disabled = false, id }) {
   const viewport = useContext(CanvasViewportContext);
-  const { appState, getSelectorForId, dispatch } = usePuck();
-  const zone = id && getSelectorForId(id)?.zone;
+  const { appState, dispatch } = usePuck();
   const block = id && findBlockById(appState.data, id);
   const media = ['ImageBlock', 'ImageCarouselBlock', 'SourceCardBlock', 'LocalVideoBlock', 'VideoEmbedBlock', 'LayoutGroupBlock', 'ResearchGroupBlock', 'MediaCompositionBlock', 'FreeSizeGroupBlock'].includes(block?.type);
   const isMobile = viewport === 'mobile';
@@ -2559,7 +2558,7 @@ function createConfig(imagePaths, category = {}, isSplitDetail = false, isPhotog
         label: '图片轮播',
         fields: {},
         defaultProps: { images: [] },
-        render: ({ id, images = [], caption, captionSettings }) => <MediaPlacementDrop id={id} sizing><PuckImageCarouselEditor id={id} images={images} caption={caption} captionSettings={captionSettings} uploadImage={onImageUpload} /></MediaPlacementDrop>,
+        render: ({ id, images = [], caption, captionSettings }) => <MediaPlacementDrop id={id}><PuckImageCarouselEditor id={id} images={images} caption={caption} captionSettings={captionSettings} uploadImage={onImageUpload} /></MediaPlacementDrop>,
       },
       SourceCardBlock: {
         label: '免责声明',

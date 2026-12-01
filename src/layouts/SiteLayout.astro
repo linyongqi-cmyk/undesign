@@ -11,15 +11,13 @@ interface Props {
   description?: string;
   navCategories?: Category[];
   siteSettings?: SiteSettings;
-  preview?: boolean;
 }
 
-const { title = 'LIN YONGQI', active = 'home', description, navCategories, siteSettings: providedSiteSettings, preview = false } = Astro.props;
+const { title = 'LIN YONGQI', active = 'home', description, navCategories, siteSettings: providedSiteSettings } = Astro.props;
 const base = import.meta.env.BASE_URL;
-const routeBase = preview ? `${base}preview/` : base;
 const sections = navCategories ?? getCategories();
 const siteSettings = providedSiteSettings ?? getSiteSettings();
-const canonical = Astro.site && !preview ? new URL(Astro.url.pathname, Astro.site) : undefined;
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefined;
 const websiteSchema = active === 'home' && canonical ? {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
@@ -50,19 +48,14 @@ const personSchema = canonical ? {
     {personSchema && <script type="application/ld+json" set:html={JSON.stringify(personSchema)} />}
     <meta name="theme-color" content="#fbfbfa" />
     <meta name="description" content={description ?? siteSettings.description ?? 'Portfolio of Lin Yongqi — product, furniture, research and visual design.'} />
-    {!preview && (
-      <>
-        <meta property="og:type" content="website" />
-        <meta property="og:title" content={`${title} — ${siteSettings.siteTitle || 'LIN YONGQI'}`} />
-        <meta property="og:description" content={description ?? siteSettings.description ?? 'Portfolio of Lin Yongqi — product, furniture, research and visual design.'} />
-        {canonical && <meta property="og:url" content={canonical.href} />}
-      </>
-    )}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={`${title} — ${siteSettings.siteTitle || 'LIN YONGQI'}`} />
+    <meta property="og:description" content={description ?? siteSettings.description ?? 'Portfolio of Lin Yongqi — product, furniture, research and visual design.'} />
+    {canonical && <meta property="og:url" content={canonical.href} />}
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Noto+Sans+JP:wght@300;400;600&family=Noto+Sans+SC:wght@300;400&display=swap" rel="stylesheet" />
     <ClientRouter />
-    {preview && <meta name="robots" content="noindex, nofollow, noarchive" />}
     <title translate="no">{title} — {siteSettings.siteTitle || 'LIN YONGQI'}</title>
   </head>
   <body class:list={{ 'home-layout': active === 'home' }}>
@@ -70,11 +63,11 @@ const personSchema = canonical ? {
       <button class="mobile-menu-toggle" type="button" aria-expanded="false" aria-controls="site-navigation" aria-label="Open menu">
         <span></span><span></span><span></span>
       </button>
-      <a class="mobile-topbar-brand" href={routeBase} aria-label="Home" translate="no">
+      <a class="mobile-topbar-brand" href={base} aria-label="Home" translate="no">
         <img src={`${base}images/brand/logo.svg`} alt={siteSettings.siteTitle || 'LIN YONGQI'} width="196" height="87" />
       </a>
     </header>
-    <SiteNavigation active={active} sections={sections} base={base} routeBase={routeBase} showAdminEntry={import.meta.env.DEV && !preview} />
+    <SiteNavigation active={active} sections={sections} base={base} routeBase={base} showAdminEntry={import.meta.env.DEV} />
     <main class="site-main" transition:animate={fade({ duration: '350ms' })}><slot /></main>
     <script>
       import { bindImageHover } from '../lib/content/image-hover-preview.js';

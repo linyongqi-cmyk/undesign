@@ -1,7 +1,6 @@
 // Shared mobile override helpers for front-end rendering, Puck conversion, and validation.
 
-export const MOBILE_LAYOUT_MODES = ['stack', 'keep', 'columns2', 'scroll'];
-export const MOBILE_ALIGNS = ['left', 'center', 'right'];
+const MOBILE_LAYOUT_MODES = ['stack', 'keep', 'columns2', 'scroll'];
 
 export function normalizeMobileOverride(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined;

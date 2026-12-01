@@ -21,7 +21,7 @@
         {
           "kind": "imageWithCaption",
           "image": {
-            "src": "images/works/research/img-5917-2.webp",
+            "src": "images/works/photography/img-5917.webp",
             "alt": "",
             "caption": "トイレタイプ",
             "hoverZoom": {
@@ -34,7 +34,7 @@
         {
           "kind": "imageWithCaption",
           "image": {
-            "src": "images/works/research/img-6838-2.webp",
+            "src": "images/works/photography/img-6838.webp",
             "alt": "",
             "caption": "ゴミタイプ",
             "hoverZoom": {
@@ -47,7 +47,7 @@
         {
           "kind": "imageWithCaption",
           "image": {
-            "src": "images/works/research/img-6079-2.webp",
+            "src": "images/works/photography/img-6079.webp",
             "alt": "",
             "caption": "駐車場タイプ",
             "hoverZoom": {
@@ -60,7 +60,7 @@
         {
           "kind": "imageWithCaption",
           "image": {
-            "src": "images/works/research/img-6220.webp",
+            "src": "images/works/photography/img-6220.webp",
             "alt": "",
             "caption": "手すりタイプ",
             "hoverZoom": {

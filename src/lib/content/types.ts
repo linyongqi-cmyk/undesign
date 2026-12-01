@@ -1,7 +1,7 @@
 export type Template = 'splitDetail' | 'articleReading' | 'photographyGallery' | 'photographyGallery2';
 
-export type MobileLayoutMode = 'stack' | 'keep' | 'columns2' | 'scroll';
-export type MobileAlign = 'left' | 'center' | 'right';
+type MobileLayoutMode = 'stack' | 'keep' | 'columns2' | 'scroll';
+type MobileAlign = 'left' | 'center' | 'right';
 export type MobileOverride = {
   hidden?: boolean;
   displayWidth?: number;
@@ -9,8 +9,8 @@ export type MobileOverride = {
   layout?: MobileLayoutMode;
 };
 
-export type MediaCaptionSettings = { position: 'top' | 'bottom'; gap: number };
-export type ImageLinkLabel = { text: string; href: string; newTab: boolean };
+type MediaCaptionSettings = { position: 'top' | 'bottom'; gap: number };
+type ImageLinkLabel = { text: string; href: string; newTab: boolean };
 
 export type ContentImage = {
   src: string;
@@ -95,7 +95,7 @@ export type Category = {
   works: Work[];
 };
 
-export type HomeCover = {
+type HomeCover = {
   src: string;
   alt: string;
   scale: number;
@@ -116,7 +116,7 @@ export type SiteSettings = {
   description: string;
 };
 
-export type TextStylePreset = {
+type TextStylePreset = {
   name?: string;
   fontFamily: string;
   fontSize: number | string;

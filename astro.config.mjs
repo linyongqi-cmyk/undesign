@@ -6,6 +6,19 @@ import { localAdminIntegration } from './scripts/local-admin-integration.mjs';
 
 const projectRoot = fileURLToPath(new URL('.', import.meta.url));
 
+function devOnly(integration) {
+  return {
+    ...integration,
+    hooks: {
+      ...integration.hooks,
+      'astro:config:setup': (options) => {
+        if (options.command !== 'dev') return;
+        return integration.hooks?.['astro:config:setup']?.(options);
+      },
+    },
+  };
+}
+
 // GitHub Pages supplies BASE_PATH in its build workflow. Locally, the site lives at /.
 export default defineConfig({
   output: 'static',
@@ -15,9 +28,9 @@ export default defineConfig({
   server: { host: '127.0.0.1' },
   // The integration adds its Vite middleware only during `astro dev`.
   integrations: [
-    react(),
+    devOnly(react()),
     sitemap({
-      filter: (page) => !page.includes('/admin') && !page.includes('/preview'),
+      filter: (page) => !page.includes('/admin'),
     }),
     localAdminIntegration(projectRoot),
   ],

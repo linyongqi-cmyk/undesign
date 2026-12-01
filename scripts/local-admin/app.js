@@ -1265,7 +1265,7 @@ window.addEventListener('keydown', (event) => {
   const saveButton = $('#save-button');
   if (!event.repeat && !saveButton.disabled) saveButton.click();
 });
-window.addEventListener('beforeunload', (event) => { if (state.dirty.size) { event.preventDefault(); event.returnValue = ''; } });
+window.addEventListener('beforeunload', (event) => { if (state.dirty.size) event.preventDefault(); });
 boot();
 
 $('#work-delete-confirm').addEventListener('click', moveWorkToTrash);

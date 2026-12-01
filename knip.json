@@ -1,0 +1,13 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "entry": [
+    "scripts/local-admin/app.js",
+    "scripts/**/*.test.{js,mjs}",
+    "src/**/*.test.{js,mjs}"
+  ],
+  "project": [
+    "src/**/*.{astro,ts,tsx,js,jsx,mjs}",
+    "scripts/**/*.{js,mjs}"
+  ],
+  "ignoreExportsUsedInFile": true
+}

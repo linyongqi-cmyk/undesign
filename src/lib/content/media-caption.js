@@ -4,7 +4,7 @@
 import { validExternalUrl } from './free-media.js';
 import { imageHoverFields } from './image-hover.js';
 
-export const mediaCaptionDefaultGap = 4;
+const mediaCaptionDefaultGap = 4;
 export const mediaCaptionMinGap = 0;
 export const mediaCaptionMaxGap = 120;
 
@@ -47,7 +47,7 @@ export function imageLinkLabel(image) {
   return { text, href, newTab: image.linkLabel.newTab !== false };
 }
 
-export function imageLinkFields(image) {
+function imageLinkFields(image) {
   const label = imageLinkLabel(image);
   return label ? { linkLabel: label } : {};
 }

@@ -41,7 +41,7 @@ function applyTextStyle(element, style = {}) {
 
 /** @param {{items?: Array<{id?: string, src: string, alt?: string, aspect?: number, cropAspect?: number, cropScale?: number, cropPosition?: string, photographyDescription?: string, element?: HTMLElement}>, startId?: string, baseUrl?: string, descriptionStyle?: Record<string, string | number>, returnFocus?: HTMLElement, frameSelector?: string}} options */
 export function openPhotographyLightbox({
-  items: sourceItems = [], startId, baseUrl = '/', descriptionStyle = {}, returnFocus, frameSelector,
+  items: sourceItems = [], startId, baseUrl = '/', descriptionStyle = {}, frameSelector,
 }) {
   if (typeof document === 'undefined' || !Array.isArray(sourceItems) || !sourceItems.length) return null;
   activePhotographyLightbox?.close();

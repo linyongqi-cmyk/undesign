@@ -68,6 +68,7 @@ const ALLOWED_IMAGE_TYPES = new Map([
 export const MAX_IMAGE_BYTES = 25 * 1024 * 1024;
 export const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
 const ALLOWED_VIDEO_TYPES = new Map([['.mp4', ['video/mp4']], ['.mov', ['video/quicktime']], ['.m4v', ['video/x-m4v', 'video/mp4']], ['.webm', ['video/webm']], ['.ogv', ['video/ogg']]]);
+const MANAGEABLE_MEDIA_PATTERN = /^(?:images\/(?:home|about|works\/[a-z0-9-]+)\/[a-zA-Z0-9][a-zA-Z0-9._-]*\.(?:jpg|jpeg|png|webp|gif)|videos\/works\/[a-z0-9-]+\/[a-zA-Z0-9][a-zA-Z0-9._-]*\.(?:mp4|mov|m4v|webm|ogv))$/i;
 const VALID_TEMPLATES = new Set(['splitDetail', 'articleReading', 'photographyGallery', 'photographyGallery2']);
 const VALID_BLOCKS = new Set(['richText', 'paragraph', 'subheading', 'note', 'internalLink', 'externalLink', 'imageWithCaption', 'imagePair', 'mediaComposition', 'imageCarousel', 'quote', 'link', 'specifications', 'localVideo', 'videoEmbed', 'wideMedia', 'componentGroup', 'layoutGroup', 'sourceCard', 'freeSizeGroup']);
 
@@ -956,34 +957,93 @@ function listVideoFiles(rootDir, folder = path.join(rootDir, 'public', 'videos',
   });
 }
 
+function trashMediaRoot(rootDir) {
+  return path.join(rootDir, '.local-admin', 'trash-media');
+}
+
+function publicMediaPath(rootDir, relativePath) {
+  if (typeof relativePath !== 'string' || !MANAGEABLE_MEDIA_PATTERN.test(relativePath)) {
+    throw new Error('Invalid media path.');
+  }
+  const filePath = path.join(rootDir, 'public', ...relativePath.split('/'));
+  return insideRoot(rootDir, filePath);
+}
+
+function trashMediaPath(rootDir, relativePath) {
+  if (typeof relativePath !== 'string' || !MANAGEABLE_MEDIA_PATTERN.test(relativePath)) {
+    throw new Error('Invalid media path.');
+  }
+  const filePath = path.join(trashMediaRoot(rootDir), ...relativePath.split('/'));
+  return insideRoot(rootDir, filePath);
+}
+
+function collectWorkMedia(value) {
+  return new Set([...imageReferencesIn(value), ...collectVideoReferences(value)]);
+}
+
+function quarantineMediaFile(rootDir, relativePath) {
+  const source = publicMediaPath(rootDir, relativePath);
+  const target = trashMediaPath(rootDir, relativePath);
+  if (!existsSync(source)) return { moved: false, source, target };
+  if (existsSync(target)) {
+    rmSync(source, { force: true });
+    return { moved: false, source, target };
+  }
+  mkdirSync(path.dirname(target), { recursive: true });
+  renameSync(source, target);
+  return { moved: true, source, target };
+}
+
+function reconcileTrashMedia(rootDir) {
+  const trashRoot = trashMediaRoot(rootDir);
+  if (!existsSync(trashRoot)) return;
+  const trashUsed = collectWorkMedia(listTrashedWorks(rootDir));
+  for (const file of walkFiles(trashRoot)) {
+    const relativePath = path.relative(trashRoot, file).split(path.sep).join('/');
+    if (!MANAGEABLE_MEDIA_PATTERN.test(relativePath) || existsSync(publicMediaPath(rootDir, relativePath)) || !trashUsed.has(relativePath)) {
+      rmSync(file, { force: true });
+    }
+  }
+}
+
 export function pruneOrphanVideos(rootDir) {
   if (contentBatches.has(path.resolve(rootDir))) return;
-  const stillUsed = collectVideoReferences([readAllContent(rootDir), listTrashedWorks(rootDir)]);
+  const activeUsed = collectVideoReferences(readAllContent(rootDir));
+  const trashUsed = collectVideoReferences(listTrashedWorks(rootDir));
   for (const videoPath of listVideoFiles(rootDir)) {
-    if (stillUsed.has(videoPath) || retainedByHistory(rootDir, videoPath) || pendingMediaContains(rootDir, videoPath)) continue;
-    const filePath = path.join(rootDir, 'public', ...videoPath.split('/'));
-    insideRoot(rootDir, filePath);
+    if (activeUsed.has(videoPath) || retainedByHistory(rootDir, videoPath) || pendingMediaContains(rootDir, videoPath)) continue;
+    if (trashUsed.has(videoPath)) {
+      quarantineMediaFile(rootDir, videoPath);
+      continue;
+    }
+    const filePath = publicMediaPath(rootDir, videoPath);
     rmSync(filePath, { force: true });
   }
+  reconcileTrashMedia(rootDir);
 }
 
 function pruneUnusedImages(rootDir, candidates) {
   if (contentBatches.has(path.resolve(rootDir))) return;
-  const stillUsed = collectImageReferences(rootDir);
+  const activeUsed = imageReferencesIn(readAllContent(rootDir));
+  const trashUsed = imageReferencesIn(listTrashedWorks(rootDir));
   for (const imagePath of candidates) {
-    if (stillUsed.has(imagePath) || retainedByHistory(rootDir, imagePath) || pendingMediaContains(rootDir, imagePath) || !/^images\/(?:home|about|works\/[a-z0-9-]+)\/[a-zA-Z0-9][a-zA-Z0-9._-]*\.(?:jpg|jpeg|png|webp|gif)$/i.test(imagePath)) continue;
-    const filePath = path.join(rootDir, 'public', ...imagePath.split('/'));
-    insideRoot(rootDir, filePath);
+    if (activeUsed.has(imagePath) || retainedByHistory(rootDir, imagePath) || pendingMediaContains(rootDir, imagePath) || !/^images\/(?:home|about|works\/[a-z0-9-]+)\/[a-zA-Z0-9][a-zA-Z0-9._-]*\.(?:jpg|jpeg|png|webp|gif)$/i.test(imagePath)) continue;
+    if (trashUsed.has(imagePath)) {
+      quarantineMediaFile(rootDir, imagePath);
+      continue;
+    }
+    const filePath = publicMediaPath(rootDir, imagePath);
     rmSync(filePath, { force: true });
   }
 }
 
 export function pruneOrphanImages(rootDir) {
   if (contentBatches.has(path.resolve(rootDir))) return;
-  const stillUsed = collectImageReferences(rootDir);
+  const activeUsed = imageReferencesIn(readAllContent(rootDir));
   const groups = ['home', 'about', ...readAllContent(rootDir).categories.map((category) => `works/${category.slug}`)];
   const candidates = groups.flatMap((group) => listImages(rootDir, group));
-  pruneUnusedImages(rootDir, candidates.filter((imagePath) => !stillUsed.has(imagePath)));
+  pruneUnusedImages(rootDir, candidates.filter((imagePath) => !activeUsed.has(imagePath)));
+  reconcileTrashMedia(rootDir);
 }
 
 export function saveImage(rootDir, payload) {
@@ -1003,6 +1063,7 @@ export function saveImage(rootDir, payload) {
     const relativePath = `${folder}/${filename}`;
     const absolutePath = path.join(absoluteFolder, filename);
     insideRoot(rootDir, absolutePath);
+    if (existsSync(trashMediaPath(rootDir, relativePath))) continue;
     try {
       writeFileSync(absolutePath, parsed.buffer, { flag: 'wx' });
       try { registerPendingMedia(rootDir, relativePath); }
@@ -1034,9 +1095,10 @@ export function saveVideo(rootDir, payload) {
     const filename = suffix === 1 ? originalPath.base : `${originalPath.name}-${suffix}${originalPath.ext}`;
     const absolutePath = path.join(folder, filename);
     insideRoot(rootDir, absolutePath);
+    const relativePath = `${path.dirname(parsed.relativePath)}/${filename}`;
+    if (existsSync(trashMediaPath(rootDir, relativePath))) continue;
     try {
       writeFileSync(absolutePath, parsed.buffer, { flag: 'wx' });
-      const relativePath = `${path.dirname(parsed.relativePath)}/${filename}`;
       try { registerPendingMedia(rootDir, relativePath); }
       catch (error) { rmSync(absolutePath, { force: true }); throw error; }
       return relativePath;
@@ -1086,8 +1148,26 @@ export function removeWork(rootDir, categorySlug, workSlug) {
   const id = `${deletedAt}-${randomUUID()}`;
   const work = readJson(filePath);
   const folder = trashFolder(rootDir);
+  const trashFile = path.join(folder, `${id}.json`);
   mkdirSync(folder, { recursive: true });
-  renameSync(filePath, path.join(folder, `${id}.json`));
+  renameSync(filePath, trashFile);
+  if (!contentBatches.has(path.resolve(rootDir))) {
+    const activeUsed = collectWorkMedia(readAllContent(rootDir));
+    const movedMedia = [];
+    try {
+      for (const mediaPath of collectWorkMedia(work)) {
+        if (activeUsed.has(mediaPath) || retainedByHistory(rootDir, mediaPath) || pendingMediaContains(rootDir, mediaPath)) continue;
+        const result = quarantineMediaFile(rootDir, mediaPath);
+        if (result.moved) movedMedia.push(result);
+      }
+    } catch (error) {
+      for (const { source, target } of movedMedia.reverse()) {
+        if (existsSync(target) && !existsSync(source)) renameSync(target, source);
+      }
+      if (existsSync(trashFile) && !existsSync(filePath)) renameSync(trashFile, filePath);
+      throw error;
+    }
+  }
   return { id, deletedAt: new Date(deletedAt).toISOString(), work };
 }
 
@@ -1100,7 +1180,30 @@ export function restoreWork(rootDir, id) {
   if (!categories.some((category) => category.slug === work.category)) throw new Error('原分类已删除。请先重新创建该分类。');
   const target = resolveContentFile(rootDir, 'work', [work.category, work.slug]);
   if (existsSync(target)) throw new Error('原分类中已有相同网址标识的作品。');
-  mkdirSync(path.dirname(target), { recursive: true });
-  renameSync(source, target);
+  const inBatch = contentBatches.has(path.resolve(rootDir));
+  const restoredMedia = [];
+  try {
+    for (const mediaPath of collectWorkMedia(work)) {
+      const trashFile = trashMediaPath(rootDir, mediaPath);
+      const publicFile = publicMediaPath(rootDir, mediaPath);
+      if (!existsSync(trashFile) || existsSync(publicFile)) continue;
+      mkdirSync(path.dirname(publicFile), { recursive: true });
+      if (inBatch) {
+        copyFileSync(trashFile, publicFile);
+        restoredMedia.push({ copied: true, trashFile, publicFile });
+      } else {
+        renameSync(trashFile, publicFile);
+        restoredMedia.push({ copied: false, trashFile, publicFile });
+      }
+    }
+    mkdirSync(path.dirname(target), { recursive: true });
+    renameSync(source, target);
+  } catch (error) {
+    for (const item of restoredMedia.reverse()) {
+      if (item.copied) rmSync(item.publicFile, { force: true });
+      else if (existsSync(item.publicFile) && !existsSync(item.trashFile)) renameSync(item.publicFile, item.trashFile);
+    }
+    throw error;
+  }
   return work;
 }
