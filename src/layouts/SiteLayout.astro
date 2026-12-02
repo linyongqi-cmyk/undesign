@@ -46,7 +46,7 @@ const personSchema = canonical ? {
     {canonical && <link rel="canonical" href={canonical.href} />}
     {websiteSchema && <script type="application/ld+json" set:html={JSON.stringify(websiteSchema)} />}
     {personSchema && <script type="application/ld+json" set:html={JSON.stringify(personSchema)} />}
-    <meta name="theme-color" content="#fbfbfa" />
+    {active !== 'home' && <meta name="theme-color" content="#fbfbfa" />}
     <meta name="description" content={description ?? siteSettings.description ?? 'Portfolio of Lin Yongqi — product, furniture, research and visual design.'} />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={`${title} — ${siteSettings.siteTitle || 'LIN YONGQI'}`} />
@@ -81,6 +81,7 @@ const personSchema = canonical ? {
       import '../scripts/navigation';
       import '../scripts/adaptive-favicon';
       import '../scripts/research-articles';
+      import '../scripts/scroll-reveal';
     </script>
     <slot name="scripts" />
   </body>

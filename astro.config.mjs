@@ -26,6 +26,11 @@ export default defineConfig({
   base: process.env.BASE_PATH || '/',
   devToolbar: { enabled: false },
   server: { host: '127.0.0.1' },
+  vite: {
+    server: {
+      allowedHosts: ['.local'],
+    },
+  },
   // The integration adds its Vite middleware only during `astro dev`.
   integrations: [
     devOnly(react()),

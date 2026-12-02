@@ -10,6 +10,16 @@ function refreshNavigationContrast() {
   if (cover) updateHomeNavigationContrast(cover);
 }
 
+const MOBILE_HERO_BLEED = 180;
+const mobileHeroMedia = window.matchMedia('(max-width: 1024px)');
+
+function lockMobileHeroScroll() {
+  if (!mobileHeroMedia.matches || !document.body.classList.contains('home-layout')) return;
+  if (Math.abs(window.scrollY - MOBILE_HERO_BLEED) > 1) {
+    window.scrollTo({ top: MOBILE_HERO_BLEED, left: 0, behavior: 'instant' as ScrollBehavior });
+  }
+}
+
 function setupHomeCarousel() {
   if (rotationTimer !== undefined) window.clearTimeout(rotationTimer);
   rotationTimer = undefined;
@@ -21,6 +31,12 @@ function setupHomeCarousel() {
   const hero = document.querySelector<HTMLElement>('.home-hero');
   const covers = [...(hero?.querySelectorAll<HTMLImageElement>('img') ?? [])];
   if (!hero || !covers.length) return;
+
+  lockMobileHeroScroll();
+  requestAnimationFrame(lockMobileHeroScroll);
+  window.addEventListener('scroll', lockMobileHeroScroll, { passive: true, signal });
+  window.addEventListener('resize', lockMobileHeroScroll, { passive: true, signal });
+  window.addEventListener('orientationchange', lockMobileHeroScroll, { passive: true, signal });
 
   const dots = [...hero.querySelectorAll<HTMLButtonElement>('[data-home-cover-index]')];
   let current = Math.max(covers.findIndex((cover) => cover.classList.contains('is-visible')), 0);

@@ -162,8 +162,8 @@ export function openPhotographyLightbox({
   const scrollX = window.scrollX;
   const scrollY = window.scrollY;
   const syncBackdropBounds = () => {
-    const top = Math.max(0, scrollY - 120);
-    const height = Math.max(window.innerHeight, window.screen?.height || 0, document.documentElement.clientHeight) + 320;
+    const top = scrollY - 180;
+    const height = Math.max(window.innerHeight, window.screen?.height || 0, document.documentElement.clientHeight) + 360;
     backdrop.style.top = `${top}px`;
     backdrop.style.height = `${height}px`;
   };
