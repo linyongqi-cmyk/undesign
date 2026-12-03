@@ -9,11 +9,12 @@ interface Props {
   title?: string;
   active?: string;
   description?: string;
+  ogImage?: string;
   navCategories?: Category[];
   siteSettings?: SiteSettings;
 }
 
-const { title = 'LIN YONGQI', active = 'home', description, navCategories, siteSettings: providedSiteSettings } = Astro.props;
+const { title = 'LIN YONGQI', active = 'home', description, ogImage, navCategories, siteSettings: providedSiteSettings } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const sections = navCategories ?? getCategories();
 const siteSettings = providedSiteSettings ?? getSiteSettings();
@@ -51,12 +52,15 @@ const personSchema = canonical ? {
     <meta property="og:type" content="website" />
     <meta property="og:title" content={`${title} — ${siteSettings.siteTitle || 'LIN YONGQI'}`} />
     <meta property="og:description" content={description ?? siteSettings.description ?? 'Portfolio of Lin Yongqi — product, furniture, research and visual design.'} />
+    <meta property="og:image" content={(() => { const img = (ogImage || 'images/brand/og-image.jpg').replace(/^\/+/, ''); return Astro.site ? new URL(`${base}${img}`, Astro.site).href : `${base}${img}`; })()} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={(() => { const img = (ogImage || 'images/brand/og-image.jpg').replace(/^\/+/, ''); return Astro.site ? new URL(`${base}${img}`, Astro.site).href : `${base}${img}`; })()} />
     {canonical && <meta property="og:url" content={canonical.href} />}
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Noto+Sans+JP:wght@300;400;600&family=Noto+Sans+SC:wght@300;400&display=swap" rel="stylesheet" />
     <ClientRouter />
-    <title translate="no">{title} — {siteSettings.siteTitle || 'LIN YONGQI'}</title>
+    <title translate="no">{siteSettings.siteTitle || 'LIN YONGQI'}</title>
   </head>
   <body class:list={{ 'home-layout': active === 'home' }}>
     <header class="mobile-topbar">

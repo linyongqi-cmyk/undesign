@@ -55,7 +55,7 @@ const cropFrameStyle = (image: ContentImage) => image.cropAspect ? `aspect-ratio
 const cropImageStyle = (image: ContentImage) => `object-position:${image.cropPosition || 'center'};transform:scale(${image.cropScale || 1});${image.cropAspect ? 'height:100%;max-height:none;object-fit:cover' : ''}`;
 ---
 
-<SiteLayout active={category.slug} title={work.seoTitle || work.title} description={work.seoDescription || work.description}>
+<SiteLayout active={category.slug} title={work.seoTitle || work.title} description={work.seoDescription || work.description} ogImage={work.image || undefined}>
   <article id="page-top" class:list={["detail-page", `template-${template}`]}>
   {isSplitDetail ? (
       <div class="split-detail-layout">
