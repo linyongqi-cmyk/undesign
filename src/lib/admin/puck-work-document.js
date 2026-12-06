@@ -294,7 +294,6 @@ export function workToPuckDocument(work) {
         seoDescription: work.seoDescription || '',
         ...(work.category === 'research' ? { articleLanguage: researchArticleLanguage(work) } : {}),
         gallery: gallery.map((item) => typeof item === 'string' ? ({ src: item, alt: '', caption: '' }) : item),
-        gallerySourceWasExplicit: Boolean(work.gallery?.length),
       },
     },
     content,

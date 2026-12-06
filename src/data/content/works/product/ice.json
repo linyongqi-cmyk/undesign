@@ -148,7 +148,7 @@
     {
       "kind": "imageWithCaption",
       "image": {
-        "src": "images/works/product/gif.gif",
+        "src": "images/works/product/gif.webp",
         "alt": "",
         "caption": ""
       }

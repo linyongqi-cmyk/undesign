@@ -125,3 +125,5 @@ document.addEventListener('click', (event) => {
   }
   openArticle(article);
 });
+
+export {};

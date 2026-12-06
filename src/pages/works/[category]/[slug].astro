@@ -11,6 +11,7 @@ import { thumbnailMetadata } from '../../../lib/content/thumbnail-metadata.ts';
 import { distributePhotographyGallery } from '../../../lib/content/photography-gallery-layout.js';
 import { photographyLightboxStyle } from '../../../lib/content/media-caption-style.js';
 import { photographyGallery2Sections } from '../../../lib/content/photography-gallery2.js';
+import { cropFrameStyle as buildCropFrameStyle, cropImageStyle } from '../../../lib/content/image-crop-style';
 import type { Category, ContentBlock as ContentBlockData, ContentImage, Template, Work } from '../../../lib/content/types';
 export const prerender = true;
 
@@ -51,8 +52,7 @@ const photographyGalleryItems = await Promise.all(photoGallery.map(async (image,
   return { image, index, aspect, width, height };
 }));
 const photographyGalleryColumns = distributePhotographyGallery(photographyGalleryItems);
-const cropFrameStyle = (image: ContentImage) => image.cropAspect ? `aspect-ratio:${image.cropAspect} / 1;overflow:hidden` : undefined;
-const cropImageStyle = (image: ContentImage) => `object-position:${image.cropPosition || 'center'};transform:scale(${image.cropScale || 1});${image.cropAspect ? 'height:100%;max-height:none;object-fit:cover' : ''}`;
+const cropFrameStyle = (image: ContentImage) => buildCropFrameStyle(image, { includeMobile: false });
 ---
 
 <SiteLayout active={category.slug} title={work.seoTitle || work.title} description={work.seoDescription || work.description} ogImage={work.image || undefined}>
@@ -95,12 +95,11 @@ const cropImageStyle = (image: ContentImage) => `object-position:${image.cropPos
     </>}
   </article>
   <script>
-    import { openPhotographyLightbox } from '../../../lib/content/photography-lightbox.js';
-
-    function bindPhotographyLightbox() {
+    async function bindPhotographyLightbox() {
       const gallery = document.querySelector<HTMLElement>('.template-photographyGallery .photography-gallery[data-photography-gallery], .template-photographyGallery2 .photography-gallery[data-photography-gallery]');
       if (!gallery || gallery.dataset.lightboxBound === 'true') return;
       gallery.dataset.lightboxBound = 'true';
+      const { openPhotographyLightbox } = await import('../../../lib/content/photography-lightbox.js');
       let descriptionStyle = {};
       try { descriptionStyle = JSON.parse(gallery.dataset.photographyDescriptionStyle || '{}'); } catch {}
       gallery.addEventListener('click', (event) => {

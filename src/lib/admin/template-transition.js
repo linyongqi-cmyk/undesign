@@ -23,7 +23,7 @@ export function switchPuckTemplate(previous, nextTemplate) {
     const leftBlocks = zones['root:left'] || [];
     const rightBlocks = zones['root:right'] || [];
     const firstContent = leftBlocks.findIndex((block) =>
-      block.type !== 'ImageBlock' || !block.props?.__galleryImage || block.props.displayWidth !== undefined);
+      block.type !== 'ImageBlock' || !block.props?.__galleryImage || block.props.displayWidth !== undefined || block.props.displayHeight !== undefined || Boolean(block.props.blockIndent));
     const galleryCount = firstContent < 0 ? leftBlocks.length : firstContent;
     gallery = photographyGalleryImages(leftBlocks.slice(0, galleryCount));
     nextContent = [...leftBlocks.slice(galleryCount), ...rightBlocks, ...nextContent];

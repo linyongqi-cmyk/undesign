@@ -65,7 +65,7 @@ export default function CanvasActionMenu({ children, disabled = false }) {
       {portalTarget && createPortal(<>
       <header>{title}<button type="button" className="button admin-icon-button" aria-label={`关闭${title}`} title={`关闭${title}`} onClick={() => panel.current.hidePopover()}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></header>
       <CanvasMenuContext.Provider value={{ inline: true, activeKey, setActiveKey }}>
-      {['布局', '内容与链接', '图片效果'].map(group => groups[group]?.length ? <section key={group} className={group === '删除' ? 'is-danger' : ''}><h4>{group === '删除' ? '管理' : group}</h4><div className="puck-component-settings-list">{groups[group]}</div></section> : null)}
+      {['布局', '内容与链接', '图片效果'].map(group => groups[group]?.length ? <section key={group}><h4>{group}</h4><div className="puck-component-settings-list">{groups[group]}</div></section> : null)}
       </CanvasMenuContext.Provider>
       </>, portalTarget)}
     </div>

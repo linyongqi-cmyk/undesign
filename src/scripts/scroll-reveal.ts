@@ -7,6 +7,7 @@ const REVEAL_SELECTOR = [
   '.site-main .split-detail-image',
   '.site-main .article-detail-image',
   '.site-main .photography-detail-image',
+  '.site-main [data-mobile-layout="scroll"]',
   '.site-main figure.detail-media-composition-item',
   '.site-main .detail-wide-media',
   '.site-main .free-size-media-frame',

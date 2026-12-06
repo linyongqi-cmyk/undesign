@@ -105,14 +105,14 @@ function sendJson(response, status, value) {
   response.end(body);
 }
 
-function readJsonBody(request, limit) {
+function readRequestBuffer(request, limit, tooLargeMessage) {
   return new Promise((resolve, reject) => {
     const chunks = [];
     let size = 0;
     request.on('data', (chunk) => {
       size += chunk.length;
       if (size > limit) {
-        reject(new Error('Request body is too large.'));
+        reject(new Error(tooLargeMessage));
         request.resume();
         return;
       }
@@ -120,28 +120,22 @@ function readJsonBody(request, limit) {
     });
     request.on('error', reject);
     request.on('end', () => {
-      if (size > limit) return;
-      try {
-        resolve(JSON.parse(Buffer.concat(chunks).toString('utf8')));
-      } catch {
-        reject(new Error('Request body must be valid JSON.'));
-      }
+      if (size <= limit) resolve(Buffer.concat(chunks));
     });
   });
 }
 
+async function readJsonBody(request, limit) {
+  const buffer = await readRequestBuffer(request, limit, 'Request body is too large.');
+  try {
+    return JSON.parse(buffer.toString('utf8'));
+  } catch {
+    throw new Error('Request body must be valid JSON.');
+  }
+}
+
 function readBinaryBody(request, limit, tooLargeMessage = 'Video exceeds the 200 MB size limit.') {
-  return new Promise((resolve, reject) => {
-    const chunks = [];
-    let size = 0;
-    request.on('data', (chunk) => {
-      size += chunk.length;
-      if (size > limit) { reject(new Error(tooLargeMessage)); request.resume(); return; }
-      chunks.push(chunk);
-    });
-    request.on('error', reject);
-    request.on('end', () => { if (size <= limit) resolve(Buffer.concat(chunks)); });
-  });
+  return readRequestBuffer(request, limit, tooLargeMessage);
 }
 
 function routePath(request) {

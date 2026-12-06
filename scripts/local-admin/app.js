@@ -975,7 +975,6 @@ function doAction(button) {
   if (action === 'move') return moveArray(button.dataset.path, Number(button.dataset.index), Number(button.dataset.delta));
   if (action === 'create-work') return openCreate('work');
   if (action === 'create-category') return openCreate('category');
-  if (action === 'add-cover') { state.drafts.site.homeCovers.push({ src: '', alt: '', scale: 1, position: 'center' }); state.section = 'site'; state.dirty.add('site'); return renderEditor(); }
   if (action === 'toggle-home-preview-mode') {
     state.homePreviewMode = state.homePreviewMode === 'mobile' ? 'desktop' : 'mobile';
     return renderEditor();
@@ -990,7 +989,6 @@ function doAction(button) {
     return;
   }
   if (action === 'add-fact') { state.drafts.about.facts.push({ period: '', text: '' }); state.section = 'about'; state.dirty.add('about'); return renderEditor(); }
-  if (action === 'add-bio-paragraph') { state.drafts.about[button.dataset.lang].push(''); state.section = 'about'; state.dirty.add('about'); return renderEditor(); }
   if (action === 'remove') {
     const values = getPath(activeDraft(), button.dataset.path);
     values.splice(Number(button.dataset.index), 1);
@@ -998,7 +996,6 @@ function doAction(button) {
     setDirty();
     return renderEditor();
   }
-  if (action === 'add-gallery-image') { const work = activeWork(); if (!Array.isArray(work.gallery)) work.gallery = work.image ? [work.image] : []; work.gallery.push(''); setDirty(); return renderEditor(); }
   if (action === 'select-work') { if (button.dataset.category) state.categorySlug = button.dataset.category; state.workSlug = button.dataset.slug; state.section = 'work'; window.scrollTo(0, 0); return renderEditor(); }
   if (action === 'move-work') return stageWorkMove($('#admin-tools [data-move-category]')?.value);
   if (action === 'delete-work') return confirmWorkDeletion(button.dataset.category || state.categorySlug, button.dataset.slug || state.workSlug);
@@ -1152,7 +1149,7 @@ document.addEventListener('beforeinput', (event) => {
   if (state.busy) { event.preventDefault(); return; }
   if (isLocalHistoryField(event.target)) return;
   beforeInputFocus = captureFocus();
-  if (['historyUndo', 'historyRedo'].includes(event.inputType) && !isLocalHistoryField(event.target)) {
+  if (['historyUndo', 'historyRedo'].includes(event.inputType)) {
     event.preventDefault();
     travelHistory(event.inputType === 'historyUndo' ? 'undo' : 'redo');
   }

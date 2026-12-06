@@ -5,6 +5,8 @@ import { displayWidthStyle } from '../../lib/content/layout-group.js';
 import { getOverflowTextLayout, isEqualHeightMediaRow, overflowRowSettings } from '../../lib/content/media-row.js';
 import { blockIndentValue } from '../../lib/content/block-indent.js';
 import { imageCropMobileAttrs, mobileWrapProps, normalizeMobileOverride } from '../../lib/content/mobile-override.js';
+import { cropFrameMobileAttrs, cropFrameStyle, cropImageStyle } from '../../lib/content/image-crop-style';
+import CarouselControls from './CarouselControls.astro';
 import PortableText from './PortableText.astro';
 import MediaCaption from './MediaCaption.astro';
 import ImageLinkLabel from './ImageLinkLabel.astro';
@@ -33,13 +35,6 @@ const mediaColumns = block.kind === 'mediaComposition'
   ? block.columns?.length ? block.columns : (block.items || []).map((item) => ({ items: [item] }))
   : [];
 const visibleMediaColumns = mediaColumns.filter((column) => (column.items || []).some((item) => item.kind === 'imageCarousel' ? item.images?.some((entry) => entry?.src) : item.kind === 'content' ? Boolean(item.block) : item.image?.src));
-const cropFrameStyle = (entry: import('../../lib/content/types').ContentImage) => {
-  const desktop = entry.cropAspect ? `aspect-ratio:${entry.cropAspect} / 1;overflow:hidden` : '';
-  const mobile = imageCropMobileAttrs(entry).styleFragment || '';
-  return [desktop, mobile].filter(Boolean).join(';') || undefined;
-};
-const cropFrameMobileAttrs = (entry: import('../../lib/content/types').ContentImage) => imageCropMobileAttrs(entry).attrs;
-const cropImageStyle = (entry: import('../../lib/content/types').ContentImage) => `object-position:${entry.cropPosition || 'center'};transform:scale(${entry.cropScale || 1});${entry.cropAspect ? 'height:100%;max-height:none;object-fit:cover' : ''}`;
 const siteSettings = getSiteSettings();
 const textPresets = siteSettings.typography || {};
 const fallbackPreset = { fontFamily: 'inherit', fontSize: 14, fontWeight: 300, color: 'inherit', lineHeight: 1.8, letterSpacing: 0, textAlign: 'left', textDecoration: 'none', fontStyle: 'normal', textTransform: 'none', writingMode: 'horizontal-tb', paragraphSpacing: 12, textIndent: 0 };
@@ -147,11 +142,7 @@ const mobileLayout = normalizeMobileOverride(block.mobile)?.layout;
           </figure>
         ))}
       </div>
-      {images.length > 1 && <div class="detail-image-carousel-dots" aria-hidden="true">{images.map((_, dotIndex) => <span aria-current={dotIndex === 0 ? 'true' : undefined} />)}</div>}
-      {images.length > 1 && <div class="detail-image-carousel-controls" aria-label="图片切换">
-        <button type="button" data-carousel-previous aria-label="上一张图片"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7" /></svg></button>
-        <button type="button" data-carousel-next aria-label="下一张图片"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5 7 7-7 7" /></svg></button>
-      </div>}
+      <CarouselControls count={images.length} controlsAriaLabel="图片切换" />
     </section>
   </MediaCaption>
 )}

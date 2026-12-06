@@ -831,7 +831,8 @@ function PhotographyGalleryCanvas({ gallery = [], uploadImage, lightboxEnabled =
       }} onDragEnd={() => setDraggedIndex(-1)} onDragOver={(event) => event.preventDefault()} onDrop={(event) => {
         event.preventDefault();
         event.stopPropagation();
-        const from = Number(event.dataTransfer?.getData('text/plain'));
+        const raw = event.dataTransfer?.getData('text/plain');
+        const from = raw === '' || raw == null ? NaN : Number(raw);
         if (Number.isInteger(from)) moveItem(from, index);
         setDraggedIndex(-1);
       }}>
@@ -1295,7 +1296,7 @@ function PuckMediaCompositionEditor({ id, columns: incomingColumns = [], items: 
       label={item.kind === 'imageCarousel' ? '轮播' : item.kind === 'content' ? '内容' : '图片'}
       mobile={item.mobile}
       supportsWidth={columns.length === 1}
-      supportsCrop={item.kind === 'image' || item.kind === 'imageCarousel'}
+      supportsCrop={item.kind === 'image'}
       hasMobileCrop={hasMobileImageCrop(mobileImageCrop)}
       onChangeMobile={(nextMobile) => updateItemMobile(columnIndex, index, nextMobile)}
       onOpenMobileCrop={item.kind === 'image' && item.image?.src ? () => openImageCropEditor({
@@ -1402,7 +1403,7 @@ function GroupedContentEditor(props) {
   if (item.kind === 'quote') {
     return <><InlineParagraph historyField={historyField} text={item.quote} className="puck-detail-quote" onChange={(paragraphs) => onUpdate({ ...item, quote: paragraphs.join('\n\n') })} />{actions()}</>;
   }
-  return <><GroupedOtherContent {...props} />{item.kind !== 'localVideo' && actions()}</>;
+  return <><GroupedOtherContent {...props} />{item.kind !== 'localVideo' && item.kind !== 'videoEmbed' && actions()}</>;
 }
 
 function GroupedOtherContent({ item = {}, settingsAction, mobileBar, onUpdate, onDelete, uploadImage, uploadVideo }) {
@@ -1515,7 +1516,7 @@ function PuckDispatchBridge({ dispatchRef, historyDocument, historyRevision }) {
   useEffect(() => { dispatchRef.current = dispatch; return () => { dispatchRef.current = null; }; }, [dispatch, dispatchRef]);
   useEffect(() => {
     const clearOnBlank = (event) => {
-      if (event.target.closest('[data-puck-component], .puck-content-drawer-item, [popover], button, input, select, textarea, [contenteditable="true"]')) return;
+      if (event.target.closest('[data-puck-component], .puck-content-drawer-item, [popover], .puck-link-popover, .puck-image-hover-settings, .puck-component-settings-menu, .puck-group-breadcrumb, button, input, select, textarea, [contenteditable="true"]')) return;
       dispatch({ type: 'setUi', ui: { itemSelector: null } });
     };
     document.addEventListener('pointerdown', clearOnBlank, true);
@@ -1616,7 +1617,7 @@ function useCanvasGroupSelection(id) {
       if (groupSelected) dispatch({ type: 'setUi', ui: { itemSelector: null } });
     };
     const closeOnEscape = (event) => {
-      if (event.key !== 'Escape' || event.defaultPrevented || document.querySelector('.puck-placement-dialog, .puck-link-popover:popover-open, .puck-image-hover-settings')) return;
+      if (event.key !== 'Escape' || event.defaultPrevented || document.querySelector('.puck-placement-dialog, .puck-link-popover, .puck-image-hover-settings')) return;
       if (groupRef.current?.querySelector('[data-group-mode="group"], [data-group-mode="children"]')) return;
       event.preventDefault();
       if (editingChildren) {
@@ -2160,15 +2161,25 @@ function PuckFreeSizeGroup({ id, items = [], mode: initialMode = 'work', height 
           : item.kind === 'localVideo' ? <video src={`/${(item.src || '').replace(/^\/+/, '')}`} controls={editingChildren} preload="metadata" />
           : <div className="puck-free-size-placeholder">{item.url || '在线视频'}</div>}
         <CaptionText value={itemCaption} position="bottom" />
-        {editingChildren && selectedItem?.id !== item.id && <button type="button" className="puck-free-size-select-item"
-          ref={(element) => element ? registerOverlayPortal(element, { disableDrag: true }) : undefined}
-          aria-label={`选中组内组件 ${index + 1}`} onPointerDown={(event) => event.stopPropagation()}
-          onClick={(event) => { event.stopPropagation(); setSelectedItemId(item.id); }} />}
+        {editingChildren && selectedItem?.id !== item.id && <FreeSizeSelectItemButton
+          ariaLabel={`选中组内组件 ${index + 1}`}
+          onSelect={() => setSelectedItemId(item.id)} />}
       </div>; })}
       {!ensureIds.length && <div className="puck-free-media-empty">从右侧拖入组件，选择 Add to Existing Group。</div>}
       {surface}
     </div></div>
   </div></MediaPlacementDrop>;
+}
+
+function FreeSizeSelectItemButton({ ariaLabel, onSelect }) {
+  const buttonRef = useRef(null);
+  useEffect(() => {
+    if (!buttonRef.current) return undefined;
+    return registerOverlayPortal(buttonRef.current, { disableDrag: true });
+  }, []);
+  return <button type="button" className="puck-free-size-select-item" ref={buttonRef}
+    aria-label={ariaLabel} onPointerDown={(event) => event.stopPropagation()}
+    onClick={(event) => { event.stopPropagation(); onSelect(); }} />;
 }
 
 function TextPlacement({ id, children, editLink }) {
@@ -2242,10 +2253,8 @@ function CanvasPopoverAction({ label, icon, fields, wide = false, feedbackText }
     };
     const closeOnEscape = (event) => {
       if (event.key !== 'Escape') return;
-      if (panel.current?.querySelector('.puck-image-hover-settings')) {
-        event.preventDefault();
-        event.stopImmediatePropagation();
-      }
+      event.preventDefault();
+      event.stopImmediatePropagation();
       setOpen(false);
     };
     document.addEventListener('pointerdown', closeOutside, true);

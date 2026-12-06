@@ -1,7 +1,9 @@
 ---
 import { videoEmbedSource as videoSource } from "../../lib/content/video-embed.js";
 import { imageHoverAttributes } from '../../lib/content/image-hover.js';
-import { imageCropMobileAttrs, mobileWrapProps } from '../../lib/content/mobile-override.js';
+import { mobileWrapProps } from '../../lib/content/mobile-override.js';
+import { cropFrameMobileAttrs, cropFrameStyle, cropImageStyle } from '../../lib/content/image-crop-style';
+import CarouselControls from './CarouselControls.astro';
 import { imageSrc } from '../../lib/content/images';
 import PortableText from './PortableText.astro';
 import MediaCaption from './MediaCaption.astro';
@@ -21,13 +23,6 @@ interface Props {
 }
 
 const { articleLanguage, item, index, rotationSeconds = 6, textStyle, internalHref } = Astro.props;
-const cropFrameStyle = (image: import('../../lib/content/types').ContentImage) => {
-  const desktop = image.cropAspect ? `aspect-ratio:${image.cropAspect} / 1;overflow:hidden` : '';
-  const mobile = imageCropMobileAttrs(image).styleFragment || '';
-  return [desktop, mobile].filter(Boolean).join(';') || undefined;
-};
-const cropFrameMobileAttrs = (image: import('../../lib/content/types').ContentImage) => imageCropMobileAttrs(image).attrs;
-const cropImageStyle = (image: import('../../lib/content/types').ContentImage) => `object-position:${image.cropPosition || 'center'};transform:scale(${image.cropScale || 1});${image.cropAspect ? 'height:100%;max-height:none;object-fit:cover' : ''}`;
 const images = item.kind === 'imageCarousel' ? item.images.filter((image) => image?.src) : [];
 const grouped = item.kind === 'content' ? item.block : undefined;
 const itemMobile = mobileWrapProps(item.mobile);
@@ -43,11 +38,7 @@ const itemMobile = mobileWrapProps(item.mobile);
             <img src={imageSrc(image.src)} alt={image.alt || `作品图片 ${slideIndex + 1}`} loading={slideIndex === 0 ? 'eager' : 'lazy'} style={cropImageStyle(image)} />
           </figure>)}
         </div>
-        {images.length > 1 && <div class="detail-image-carousel-dots" aria-hidden="true">{images.map((_, dotIndex) => <span aria-current={dotIndex === 0 ? 'true' : undefined} />)}</div>}
-        {images.length > 1 && <div class="detail-image-carousel-controls" aria-label="图片切换">
-          <button type="button" data-carousel-previous aria-label="上一张图片"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7" /></svg></button>
-          <button type="button" data-carousel-next aria-label="下一张图片"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5 7 7-7 7" /></svg></button>
-        </div>}
+        <CarouselControls count={images.length} controlsAriaLabel="图片切换" />
       </section>
     </div></MediaCaption>
   : grouped?.kind === 'paragraph' || grouped?.kind === 'richText' || grouped?.kind === 'note' ? <div class:list={["detail-media-composition-item", "detail-copy", grouped.kind === 'note' ? 'text-style-note' : 'text-style-paragraph']} data-media-item={index + 1} data-grouped-text style={textStyle(grouped.kind === 'note' ? 'note' : 'paragraph')}><PortableText value={grouped.text} /></div>

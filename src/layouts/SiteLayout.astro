@@ -76,15 +76,31 @@ const personSchema = canonical ? {
     <script>
       import { bindImageHover } from '../lib/content/image-hover-preview.js';
       bindImageHover();
-      import { observeWorkMasonry } from '../lib/content/work-masonry.js';
       let stopMasonry = () => {};
-      const setupMasonry = () => { stopMasonry(); stopMasonry = observeWorkMasonry(); };
+      let masonryToken = 0;
+      const setupMasonry = async () => {
+        stopMasonry();
+        stopMasonry = () => {};
+        const token = ++masonryToken;
+        if (!document.querySelector('[data-work-masonry]')) return;
+        const { observeWorkMasonry } = await import('../lib/content/work-masonry.js');
+        if (token === masonryToken) stopMasonry = observeWorkMasonry();
+      };
+      const setupResearch = () => {
+        if (document.querySelector('.research-item')) void import('../scripts/research-articles');
+      };
       setupMasonry();
-      document.addEventListener('astro:page-load', setupMasonry);
-      document.addEventListener('astro:before-swap', () => stopMasonry());
+      setupResearch();
+      document.addEventListener('astro:page-load', () => {
+        setupMasonry();
+        setupResearch();
+      });
+      document.addEventListener('astro:before-swap', () => {
+        masonryToken++;
+        stopMasonry();
+      });
       import '../scripts/navigation';
       import '../scripts/adaptive-favicon';
-      import '../scripts/research-articles';
       import '../scripts/scroll-reveal';
     </script>
     <slot name="scripts" />
