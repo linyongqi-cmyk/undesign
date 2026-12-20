@@ -4,21 +4,33 @@
   "portrait": "images/about/portrait.webp",
   "facts": [
     {
-      "period": "2000 —",
-      "text": "中国広東省生まれ"
+      "period": "2000",
+      "text": "中国広東省生まれ",
+      "textEn": "Born in Guangdong, China"
     },
     {
       "period": "2018 — 2022",
-      "text": "五邑大学 芸術デザイン学部 インダストリアルデザイン"
+      "text": "五邑大学 芸術デザイン学部 インダストリアルデザイン",
+      "textEn": "Wuyi University, School of Art and Design, Industrial Design"
     },
     {
       "period": "2025 — 2026",
-      "text": "千葉大学 工学部デザインコース 意匠形態学研究室"
+      "text": "千葉大学 工学部デザインコース 意匠形態学研究室",
+      "textEn": "Chiba University, Faculty of Engineering, Design Course, Design Morphology Laboratory"
     },
     {
       "period": "2026 —",
-      "text": "京都市立芸術大学 大学院美術研究科 デザインB"
+      "text": "京都市立芸術大学 大学院美術研究科 デザインB",
+      "textEn": "Kyoto City University of Arts, Graduate School of Arts, Design B"
     }
+  ],
+  "biographyEn": [
+    "No one would say the pilgrimage to Tibet is effortless, yet no one would say Tibet is not beautiful.\nHardship accompanies every step. Some fell along the road, some turned back for home, and some stayed behind in comfort along the way.\nThose who walked staring at the ground perished; those who looked back at every step left. Only those who kept their eyes fixed on the Potala Palace arrived.",
+    "There is always a door meant to separate the past from the future.\nEven when we must wave goodbye,\nlet every guess about the future and every fear of promises rest in this moment,\nas a quiet sincerity hidden beneath playful words.",
+    "Perhaps the rush of daily routines creates the illusion that nothing has changed.\nYet looking back, in those few hours cut off from the real world, everything seems to have already dissolved.\nStill, why does this sense of unreality linger? Am I avoiding change, or clinging to the past?\nPerhaps only when I can no longer understand the words of the people standing in front of me will I finally accept the change.",
+    "Only moments ago, the harsh sunlight revealed the dust drifting in the air;\nnow, slipping behind the clouds, the sun no longer has the strength to hold it aloft.",
+    "The distant sky slowly deepens in color as clouds cover the crimson sun, leaving a single thread of afterglow.\nYou asked what differs between watching a sunset from high above and from down below. I answered that from high above you watch someone else’s sunset; standing on the ground, it is mine.",
+    "Written on April 5, 2024, at 7:42 PM Beijing Time, above Haneda Airport, moments before landing."
   ],
   "biographyJa": [
     "チベットへの巡礼が楽だと言う者はいないだろう。\nしかし、チベットが美しくないと言う者もまた、いないだろう。\n過程には常に苦難が伴う。ある者は道半ばで命を落とし、ある者は来た道を引き返し、",
@@ -27,7 +39,7 @@
     "目まぐるしい日常が、まだ何も変わっていないかのような錯覚をさせるのかもしれない。\nだが振り返れば、現実世界から切り離された数時間の中で、すべてはとうに霧散してしまったかのようだ。\nなのになぜ、この非現実感は未だに胸にまとわりついて離れないのだろう。\n変化を拒んでいるのか、それとも過去に執着しているのか。\nおそらく、目の前の人々が語る言葉を理解できなくなったその時、初めて変化を受け入れられるのだろう。",
     "さっきまで目に痛いほどだった陽光が、空中の塵を浮かび上がらせたと思えば、\n雲間に消えゆく太陽には、もはやそれらを抱き留める力も残っていない。",
     "遠くの空がゆっくりと色づき始め、雲の層が真っ赤な太陽を覆い隠し、ただ一筋の残光だけが残された。\n「高いところから見る夕日と、低いところから見る夕日では、何が違うの？」と僕は尋ねる。\n「高いところから見るのは他人の夕日で、低いところに立って見るものこそが、自分の夕日だ」と君は答える。",
-    "西暦二〇二四年四月六日、北京時間午後七時四十二分、羽田空港上空、着陸を目前に、記す。"
+    "西暦二〇二四年四月五日、北京時間午後七時四十二分、羽田空港上空、着陸を目前に、記す。"
   ],
   "biographyZh": [
     "没有哪一个人会说去西藏是轻松的，可也没有哪一个人会说西藏是不美的。\n过程总伴着苦难，有的人死在了路上，有的人回到了家里，有的人留在了那里。\n那些看着地上走的人死了，那些一步一回头的人走了，但那些盯着布达拉宫的人到了。",

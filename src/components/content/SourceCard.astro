@@ -1,28 +1,37 @@
 ---
 import { getSiteSettings } from '../../lib/content';
-import { sourceCardDisplayText, sourceCardLinkPrompt, sourceCardText, validExternalUrl } from '../../lib/content/free-media.js';
-import type { SourceCard as SourceCardData, SiteSettings } from '../../lib/content/types';
+import { sourceCardDisplayText, validExternalUrl } from '../../lib/content/free-media.js';
+import { localizedTextAlign, localizedTextFont } from '../../lib/content/locale.js';
+import { uiCopy } from '../../lib/content/ui-copy.js';
+import type { Locale, SourceCard as SourceCardData, SiteSettings } from '../../lib/content/types';
 
 interface Props extends SourceCardData {
   className?: string;
+  articleLanguage?: 'ja' | 'zh';
+  locale?: Locale;
+  research?: boolean;
 }
 
-const { linkText = '', href = '', className = '' } = Astro.props;
+const { linkText = '', href = '', className = '', articleLanguage, locale = 'en', research = false } = Astro.props;
+const effectiveLocale = research && articleLanguage === 'zh' ? 'ja' : locale;
+const copy = uiCopy(effectiveLocale);
 const settings = getSiteSettings();
-const defaults = { fontSize: 14, fontWeight: 300, color: 'inherit', lineHeight: 1.8, letterSpacing: 0, textAlign: 'left', textDecoration: 'none', fontStyle: 'normal', textTransform: 'none', paragraphSpacing: 12, textIndent: 0 };
+const defaults = { fontFamily: 'ibm-plex-sans-jp', fontSize: 14, fontWeight: 300, color: 'inherit', lineHeight: 1.8, letterSpacing: 0, textAlign: 'left', textDecoration: 'none', fontStyle: 'normal', textTransform: 'none', paragraphSpacing: 12, textIndent: 0 };
 type TextVariant = keyof NonNullable<SiteSettings['typography']>;
 const textStyle = (variant: TextVariant) => {
   const preset = { ...defaults, ...(settings.typography?.[variant] || {}) };
-  return `--text-font:"Noto Sans JP","Yu Gothic",sans-serif;--text-size:${preset.fontSize}px;--text-weight:${preset.fontWeight};--text-color:${preset.color};--text-line-height:${preset.lineHeight};--text-letter-spacing:${preset.letterSpacing}px;--text-align:${preset.textAlign};--text-decoration:${preset.textDecoration};--text-style:${preset.fontStyle};--text-transform:${preset.textTransform};--text-paragraph-spacing:${preset.paragraphSpacing}px;--text-indent:${preset.textIndent}px`;
+  const font = localizedTextFont(preset.fontFamily, { locale: effectiveLocale, research });
+  const align = localizedTextAlign(preset.textAlign, { locale: effectiveLocale, articleLanguage });
+  return `--text-font:${font};--text-size:${preset.fontSize}px;--text-weight:${preset.fontWeight};--text-color:${preset.color};--text-line-height:${preset.lineHeight};--text-letter-spacing:${preset.letterSpacing}px;--text-align:${align};--text-decoration:${preset.textDecoration};--text-style:${preset.fontStyle};--text-transform:${preset.textTransform};--text-paragraph-spacing:${preset.paragraphSpacing}px;--text-indent:${preset.textIndent}px`;
 };
 const safeHref = validExternalUrl(href);
 const displayText = sourceCardDisplayText(linkText, safeHref);
 ---
 
 <div class:list={['source-media-card', className]}>
-  <p class="detail-copy text-style-paragraph source-card-disclaimer" style={textStyle('paragraph')}>{sourceCardText}</p>
+  <p class="detail-copy text-style-paragraph source-card-disclaimer" style={textStyle('paragraph')}>{copy.sourceCardText}</p>
   {displayText && <p class="detail-copy text-style-externalLink source-card-link-line" style={textStyle('externalLink')}>
-    <span class="source-card-link-prompt">{sourceCardLinkPrompt}</span>{' '}{safeHref
+    <span class="source-card-link-prompt">{copy.sourceCardLinkPrompt}</span>{' '}{safeHref
       ? <a href={safeHref} target="_blank" rel="noopener noreferrer">{displayText}</a>
       : <span>{displayText}</span>}
   </p>}

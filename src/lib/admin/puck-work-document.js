@@ -34,6 +34,19 @@ function textParagraphs(text) {
   return items.map((item) => typeof item === 'string' ? item : typeof item?.text === 'string' ? item.text : '');
 }
 
+function hasTextParagraphs(text) {
+  return textParagraphs(text).some((item) => item.trim() !== '');
+}
+
+function cleanSpecItems(items) {
+  return (items || []).map((item) => ({
+    label: String(item?.label || ''),
+    ...(typeof item?.labelEn === 'string' && item.labelEn !== '' ? { labelEn: item.labelEn } : {}),
+    value: String(item?.value || ''),
+    ...(typeof item?.valueEn === 'string' && item.valueEn !== '' ? { valueEn: item.valueEn } : {}),
+  }));
+}
+
 function galleryImageProps(props = {}) {
   const { id, __galleryImage, blockIndent, blockIndentSize, displayWidth, displayHeight, mobile, ...image } = props;
   return image;
@@ -87,8 +100,13 @@ function readPuckBlock(block, index, zone = 'content', nestedZones = {}) {
   const type = puckKinds[block.kind];
   if (!type) return null;
   let props;
-  if (['richText', 'paragraph', 'note'].includes(block.kind)) props = { text: textParagraphs(block.text).map((text) => ({ text })) };
-  else if (block.kind === 'subheading') props = { text: block.text || '' };
+  if (['richText', 'paragraph', 'note'].includes(block.kind)) {
+    props = {
+      text: textParagraphs(block.text).map((text) => ({ text })),
+      ...(hasTextParagraphs(block.textEn) ? { textEn: textParagraphs(block.textEn).map((text) => ({ text })) } : {}),
+    };
+  }
+  else if (block.kind === 'subheading') props = { text: block.text || '', ...(block.textEn ? { textEn: block.textEn } : {}) };
   else if (block.kind === 'imageWithCaption') props = { ...block.image };
   else if (block.kind === 'imagePair' || block.kind === 'mediaComposition') {
     const columns = block.kind === 'imagePair'
@@ -117,8 +135,8 @@ function readPuckBlock(block, index, zone = 'content', nestedZones = {}) {
     props = { mode: block.mode || 'work', anchorItemId: block.anchorItemId || items[0]?.id || '', height: block.height || 320, overflowRight: block.overflowRight === true, items };
   }
   else if (block.kind === 'internalLink' || block.kind === 'externalLink' || block.kind === 'localVideo' || block.kind === 'videoEmbed' || block.kind === 'wideMedia' || block.kind === 'sourceCard') props = { ...block };
-  else if (block.kind === 'link') props = { text: block.linkLabel || '', href: block.linkHref || '', newTab: true };
-  else if (block.kind === 'specifications') props = { items: block.items || [
+  else if (block.kind === 'link') props = { text: block.linkLabel || '', ...(block.linkLabelEn ? { textEn: block.linkLabelEn } : {}), href: block.linkHref || '', newTab: true };
+  else if (block.kind === 'specifications') props = { items: block.items ? cleanSpecItems(block.items) : [
     { label: 'dimensions', value: block.dimensions || '' },
     { label: 'material', value: block.material || '' },
     { label: 'date', value: block.date || '' },
@@ -187,19 +205,19 @@ function writePuckBlock(block, zones) {
           ? { rowMode: 'fixedHeight', rowHeight: Number(value.rowHeight) || 200 } : value.rowMode === 'fixedWidth' ? { rowMode: 'fixedWidth' } : {}) }
       : { kind: 'componentGroup', items };
   }
-  if (block.type === 'ParagraphBlock') return { ...indent, kind: 'paragraph', text: textParagraphs(value.text) };
-  if (block.type === 'SubheadingBlock') return { ...indent, kind: 'subheading', text: value.text || '' };
-  if (block.type === 'NoteBlock') return { ...indent, kind: 'note', text: textParagraphs(value.text) };
-  if (block.type === 'InternalLinkBlock') return { ...indent, kind: 'internalLink', text: value.text || '', category: value.category || '', ...(value.workSlug ? { workSlug: value.workSlug } : {}) };
-  if (block.type === 'ExternalLinkBlock') return { ...indent, kind: 'externalLink', text: value.text || '', href: value.href || '', newTab: value.newTab !== false };
+  if (block.type === 'ParagraphBlock') return { ...indent, kind: 'paragraph', text: textParagraphs(value.text), ...(hasTextParagraphs(value.textEn) ? { textEn: textParagraphs(value.textEn) } : {}) };
+  if (block.type === 'SubheadingBlock') return { ...indent, kind: 'subheading', text: value.text || '', ...(value.textEn ? { textEn: value.textEn } : {}) };
+  if (block.type === 'NoteBlock') return { ...indent, kind: 'note', text: textParagraphs(value.text), ...(hasTextParagraphs(value.textEn) ? { textEn: textParagraphs(value.textEn) } : {}) };
+  if (block.type === 'InternalLinkBlock') return { ...indent, kind: 'internalLink', text: value.text || '', ...(value.textEn ? { textEn: value.textEn } : {}), category: value.category || '', ...(value.workSlug ? { workSlug: value.workSlug } : {}) };
+  if (block.type === 'ExternalLinkBlock') return { ...indent, kind: 'externalLink', text: value.text || '', ...(value.textEn ? { textEn: value.textEn } : {}), href: value.href || '', newTab: value.newTab !== false };
   if (block.type === 'ImageBlock') {
     if ((zones[(value.id || '') + ':right'] || []).length) return { kind: 'mediaComposition', columns: mediaColumnsFromPuck(block, zones), ...(value.overflowRight ? { overflowRight: true } : {}) };
     return { kind: 'imageWithCaption', image: imageData(value) };
   }
   if (block.type === 'LocalVideoBlock') return { kind: 'localVideo', src: value.src || '', ...mediaCaptionFields(value) };
   if (block.type === 'VideoEmbedBlock') return { kind: 'videoEmbed', url: value.url || '', ...mediaCaptionFields(value) };
-  if (block.type === 'WideMediaBlock') return { kind: 'wideMedia', items: value.items || [], caption: value.caption || '' };
-  if (block.type === 'SourceCardBlock') return { kind: 'sourceCard', text: value.text || '', ...(value.linkText ? { linkText: value.linkText } : {}), ...(value.href ? { href: value.href } : {}), ...mediaCaptionFields(value) };
+  if (block.type === 'WideMediaBlock') return { kind: 'wideMedia', items: value.items || [], caption: value.caption || '', ...(value.captionEn ? { captionEn: value.captionEn } : {}) };
+  if (block.type === 'SourceCardBlock') return { kind: 'sourceCard', text: value.text || '', ...(value.textEn ? { textEn: value.textEn } : {}), ...(value.linkText ? { linkText: value.linkText } : {}), ...(value.linkTextEn ? { linkTextEn: value.linkTextEn } : {}), ...(value.href ? { href: value.href } : {}), ...mediaCaptionFields(value) };
   if (block.type === 'FreeSizeGroupBlock') {
     const items = (value.items || []).flatMap((item) => {
       if (!item?.id) return [];
@@ -234,13 +252,13 @@ function writePuckBlock(block, zones) {
     if ((zones[(value.id || '') + ':right'] || []).length) return { kind: 'mediaComposition', columns: mediaColumnsFromPuck(block, zones), ...(value.overflowRight ? { overflowRight: true } : {}) };
     return { kind: 'imageCarousel', images: images.map(imageData), ...mediaCaptionFields(value) };
   }
-  if (block.type === 'QuoteBlock') return { ...indent, kind: 'quote', quote: value.quote || '' };
-  if (block.type === 'SpecificationsBlock') return { ...indent, kind: 'specifications', items: value.items || [
+  if (block.type === 'QuoteBlock') return { ...indent, kind: 'quote', quote: value.quote || '', ...(value.quoteEn ? { quoteEn: value.quoteEn } : {}) };
+  if (block.type === 'SpecificationsBlock') return { ...indent, kind: 'specifications', items: value.items ? cleanSpecItems(value.items) : [
     { label: 'dimensions', value: value.dimensions || '' },
     { label: 'material', value: value.material || '' },
     { label: 'date', value: value.date || '' },
   ] };
-  if (block.type === 'LinkBlock') return { ...indent, kind: 'externalLink', text: value.linkLabel || '', href: value.linkHref || '', newTab: true };
+  if (block.type === 'LinkBlock') return { ...indent, kind: 'externalLink', text: value.linkLabel || '', ...(value.textEn ? { textEn: value.textEn } : {}), href: value.linkHref || '', newTab: true };
   return null;
 }
 
@@ -282,7 +300,9 @@ export function workToPuckDocument(work) {
     root: {
       props: {
         title: work.title || '',
+        titleEn: work.titleEn || '',
         type: work.type || '',
+        typeEn: work.typeEn || '',
         image: work.image || '',
         imageScale: work.imageScale || 1,
         imagePosition: work.imagePosition || 'center',
@@ -291,7 +311,9 @@ export function workToPuckDocument(work) {
         photographyLightboxEnabled: work.photographyLightboxEnabled === true,
         photographyIntroWidth: Number(work.photographyIntroWidth) || 45,
         seoTitle: work.seoTitle || '',
+        seoTitleEn: work.seoTitleEn || '',
         seoDescription: work.seoDescription || '',
+        seoDescriptionEn: work.seoDescriptionEn || '',
         ...(work.category === 'research' ? { articleLanguage: researchArticleLanguage(work) } : {}),
         gallery: gallery.map((item) => typeof item === 'string' ? ({ src: item, alt: '', caption: '' }) : item),
       },
@@ -321,7 +343,7 @@ export function puckDocumentToWork(document, original) {
     return JSON.stringify(image) === JSON.stringify(imageData(typeof source === 'string' ? { src: source } : source || {}));
   });
   const gallery = isSplitDetail
-    ? (galleryIsUnchanged ? originalGallery : galleryBlocksAreContiguous ? galleryImages.map((image) => image.alt || image.caption || image.captionSettings || image.linkLabel || image.cropAspect || image.cropScale || image.cropPosition || image.hoverZoom ? image : image.src) : [])
+    ? (galleryIsUnchanged ? originalGallery : galleryBlocksAreContiguous ? galleryImages.map((image) => image.alt || image.altEn || image.caption || image.captionEn || image.photographyDescription || image.photographyDescriptionEn || image.captionSettings || image.linkLabel || image.cropAspect || image.cropScale || image.cropPosition || image.hoverZoom ? image : image.src) : [])
     : props.template === 'photographyGallery2'
       ? photographyGalleryImages(document?.zones?.['root:photographyGallery2Right'] || [])
       : (props.gallery || []).filter((image) => image?.src).map((image) => ({ ...image }));
@@ -331,10 +353,16 @@ export function puckDocumentToWork(document, original) {
   const leftSections = isSplitDetail
     ? splitLeftBlocks.slice(galleryBlocksAreContiguous ? galleryBlockIndexes.length : 0).map((block) => fromPuckBlock(block, document?.zones || {})).filter(Boolean)
     : [];
+  const titleEn = typeof props.titleEn === 'string' ? props.titleEn : (original.titleEn || '');
+  const typeEn = typeof props.typeEn === 'string' ? props.typeEn : (original.typeEn || '');
+  const seoTitleEn = typeof props.seoTitleEn === 'string' ? props.seoTitleEn : (original.seoTitleEn || '');
+  const seoDescriptionEn = typeof props.seoDescriptionEn === 'string' ? props.seoDescriptionEn : (original.seoDescriptionEn || '');
   return {
     ...original,
     title: typeof props.title === 'string' ? props.title : original.title,
+    ...(titleEn ? { titleEn } : { titleEn: undefined }),
     type: typeof props.type === 'string' ? props.type : original.type,
+    ...(typeEn ? { typeEn } : { typeEn: undefined }),
     date: original.category === 'research' ? original.date : undefined,
     description: '',
     dimensions: '',
@@ -349,7 +377,9 @@ export function puckDocumentToWork(document, original) {
       ? { photographyIntroWidth: Math.min(100, Math.max(10, Number(props.photographyIntroWidth) || 45)) }
       : {}),
     seoTitle: typeof props.seoTitle === 'string' ? props.seoTitle : original.seoTitle,
+    ...(seoTitleEn ? { seoTitleEn } : { seoTitleEn: undefined }),
     seoDescription: typeof props.seoDescription === 'string' ? props.seoDescription : original.seoDescription,
+    ...(seoDescriptionEn ? { seoDescriptionEn } : { seoDescriptionEn: undefined }),
     ...(original.category === 'research' ? { articleLanguage: researchArticleLanguage({ ...original, articleLanguage: props.articleLanguage }) } : {}),
     gallery,
     photographyGallery2Sections: props.template === 'photographyGallery2' ? photographyGallery2Sections : undefined,

@@ -1,6 +1,7 @@
 {
   "slug": "ice",
   "title": "氷",
+  "titleEn": "Ice",
   "type": "Lighting",
   "image": "images/works/product/img-9053-post.webp",
   "category": "product",
@@ -11,6 +12,9 @@
       "kind": "paragraph",
       "text": [
         "「つけたら、テクスチャーが見える照明器具」をコンセプトに作った作品。\n見た目は滑らかな正六面体だが、内部に複雑な仕組みがある。その仕組みによって、内部の光源をつけると、きれいなテクスチャーが浮かび上がる。"
+      ],
+      "textEn": [
+        "Conceived as a lighting fixture whose texture reveals itself only when switched on.\nFrom the outside it appears to be a smooth cube, yet an intricate internal structure lies within. When the light turns on, that inner geometry casts luminous patterns across the surface."
       ]
     },
     {
@@ -34,6 +38,11 @@
       "kind": "note",
       "text": [
         "\"There is a crack in everything — that's how the light gets in.\"\n（Leonard Cohen, Anthem, 1992）",
+        "",
+        ""
+      ],
+      "textEn": [
+        "“There is a crack in everything, that’s how the light gets in.”\n(Leonard Cohen, “Anthem,” 1992)",
         "",
         ""
       ]
@@ -86,6 +95,7 @@
             "src": "images/works/product/s-511x511-webp-454f51c2-9542-4ae4-a66d-9ed6cab2934e-2.webp",
             "alt": "",
             "caption": "消す",
+            "captionEn": "Off",
             "captionSettings": {
               "position": "top",
               "gap": 4
@@ -135,7 +145,8 @@
           "image": {
             "src": "images/works/product/s-511x511-webp-40c7f516-8ee9-41e2-afe4-f2ba94764f14-5.webp",
             "alt": "",
-            "caption": "つける"
+            "caption": "つける",
+            "captionEn": "On"
           },
           "displayWidth": 50,
           "mobile": {

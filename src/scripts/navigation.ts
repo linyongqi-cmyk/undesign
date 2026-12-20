@@ -1,22 +1,27 @@
+import { localeAlternatePaths } from '../lib/content/locale.js';
+import { uiCopy } from '../lib/content/ui-copy.js';
+
+function currentLocale() {
+  return document.documentElement.lang === 'ja' ? 'ja' : 'en';
+}
+
 function closeMobileNavigation() {
   const sidebar = document.querySelector<HTMLElement>('.sidebar');
   const toggle = document.querySelector<HTMLButtonElement>('.mobile-menu-toggle');
   sidebar?.classList.remove('is-open');
   toggle?.setAttribute('aria-expanded', 'false');
-  toggle?.setAttribute('aria-label', 'Open menu');
+  toggle?.setAttribute('aria-label', uiCopy(currentLocale()).openMenu);
 }
 
 function syncNavigationToUrl() {
-  const brand = document.querySelector<HTMLAnchorElement>('.brand');
-  const basePath = brand ? new URL(brand.href).pathname.replace(/\/$/, '') : '';
-  const rawPath = window.location.pathname;
-  const pathname = (basePath && rawPath.startsWith(`${basePath}/`) ? rawPath.slice(basePath.length) : rawPath).replace(/\/$/, '') || '/';
-  const workMatch = pathname.match(/^\/works\/([^/]+)(?:\/[^/]+)?$/);
-  const active = pathname === '/' ? 'home' : pathname === '/about' ? 'about' : pathname === '/contact' ? 'contact' : workMatch?.[1] || '';
-  document.querySelectorAll<HTMLAnchorElement>('.sidebar nav > .nav-link').forEach((link) => {
-    const linkPath = new URL(link.href).pathname;
-    const href = (basePath && linkPath.startsWith(`${basePath}/`) ? linkPath.slice(basePath.length) : linkPath).replace(/\/$/, '') || '/';
-    const section = href === '/' ? 'home' : href === '/about' ? 'about' : href === '/contact' ? 'contact' : '';
+  const sidebar = document.querySelector<HTMLElement>('.sidebar');
+  const base = sidebar?.dataset.base || '/';
+  const { locale, routePath, enPath, jaPath } = localeAlternatePaths(window.location.pathname, base);
+  const workMatch = routePath.match(/^\/works\/([^/]+)(?:\/[^/]+)?$/);
+  const active = routePath === '/' ? 'home' : routePath === '/about' ? 'about' : routePath === '/contact' ? 'contact' : workMatch?.[1] || '';
+  document.querySelectorAll<HTMLAnchorElement>('.sidebar nav > .nav-link:not([data-lang-switch])').forEach((link) => {
+    const { routePath: linkRoute } = localeAlternatePaths(new URL(link.href).pathname, base);
+    const section = linkRoute === '/' ? 'home' : linkRoute === '/about' ? 'about' : linkRoute === '/contact' ? 'contact' : '';
     link.classList.toggle('active', section !== '' && section === active);
   });
   const group = document.querySelector<HTMLElement>('.nav-group');
@@ -27,11 +32,20 @@ function syncNavigationToUrl() {
   worksToggle?.setAttribute('aria-expanded', String(isWorks));
   submenu?.toggleAttribute('inert', !isWorks);
   submenu?.querySelectorAll<HTMLAnchorElement>('.nav-sublink').forEach((link) => {
-    const linkPath = new URL(link.href).pathname;
-    const relativePath = basePath && linkPath.startsWith(`${basePath}/`) ? linkPath.slice(basePath.length) : linkPath;
-    const slug = relativePath.match(/^\/works\/([^/]+)\/?$/)?.[1];
+    const { routePath: linkRoute } = localeAlternatePaths(new URL(link.href).pathname, base);
+    const slug = linkRoute.match(/^\/works\/([^/]+)$/)?.[1];
     link.classList.toggle('active', Boolean(slug && slug === active));
   });
+  const langSwitch = sidebar?.querySelector<HTMLAnchorElement>('[data-lang-switch]');
+  if (langSwitch) {
+    const nextLocale = locale === 'ja' ? 'en' : 'ja';
+    langSwitch.href = nextLocale === 'ja' ? jaPath : enPath;
+    langSwitch.hreflang = nextLocale;
+    langSwitch.setAttribute('aria-label', uiCopy(locale).switchLanguageAria);
+    langSwitch.querySelectorAll<HTMLElement>('[data-lang-option]').forEach((option) => {
+      option.classList.toggle('active', option.dataset.langOption === locale);
+    });
+  }
 }
 
 document.addEventListener('click', (event) => {
@@ -60,8 +74,9 @@ document.addEventListener('click', (event) => {
   const menuToggle = target.closest<HTMLButtonElement>('.mobile-menu-toggle');
   if (menuToggle) {
     const open = document.querySelector<HTMLElement>('.sidebar')?.classList.toggle('is-open') ?? false;
+    const copy = uiCopy(currentLocale());
     menuToggle.setAttribute('aria-expanded', String(open));
-    menuToggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    menuToggle.setAttribute('aria-label', open ? copy.closeMenu : copy.openMenu);
   }
 
   if (target.closest('.sidebar a')) closeMobileNavigation();

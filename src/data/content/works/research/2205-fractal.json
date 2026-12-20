@@ -1,6 +1,7 @@
 {
   "slug": "2205-fractal",
   "title": "#.2205　Fractal & Furniture(chinese)",
+  "titleEn": "#.2205　Fractal & Furniture (Chinese)",
   "type": "Research",
   "category": "research",
   "order": 7,
@@ -843,18 +844,21 @@
     {
       "kind": "internalLink",
       "text": "シリーズ作品「UNCONVENTIONAL」はこちらです。",
+      "textEn": "Explore the series: UNCONVENTIONAL",
       "category": "visual",
       "workSlug": "unconventional-concept"
     },
     {
       "kind": "internalLink",
       "text": "3Dプリントによる実物化作品「Myxomycetes chair」はこちらです。",
+      "textEn": "View the 3D-printed physical piece: Myxomycetes Chair",
       "category": "product",
       "workSlug": "myxomycetes-chair"
     },
     {
       "kind": "internalLink",
       "text": "シリーズ作品「UNCONVENTIONAL」のアニメーションはこちらです。",
+      "textEn": "Watch the UNCONVENTIONAL animation",
       "category": "visual",
       "workSlug": "unconventional-animation"
     }

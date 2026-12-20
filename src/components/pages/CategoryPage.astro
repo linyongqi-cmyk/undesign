@@ -1,0 +1,59 @@
+---
+import { workThumbnail, thumbnailStyle } from '../../lib/content/work-thumbnail.js';
+import { thumbnailMetadata } from '../../lib/content/thumbnail-metadata';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { imageSrc } from '../../lib/content/images';
+import ContentBlock from '../content/ContentBlock.astro';
+import { researchArticleLanguage, workBodySections } from '../../lib/content/work-body-sections.js';
+import { localeRouteBase, localizeWork, normalizeLocale } from '../../lib/content/locale.js';
+import type { Category, Locale } from '../../lib/content/types';
+
+interface Props {
+  category: Category;
+  locale?: Locale;
+}
+
+const { category } = Astro.props;
+const locale = normalizeLocale(Astro.props.locale) as Locale;
+const base = import.meta.env.BASE_URL;
+const routeBase = localeRouteBase(base, locale);
+const works = category.works.map((work) => localizeWork(work, locale));
+const thumbnails = await Promise.all(works.map(async (work) => {
+  const dimensions = await thumbnailMetadata(work.image);
+  return { ...dimensions, ...workThumbnail(work, category.kind, dimensions.width / dimensions.height) };
+}));
+---
+
+<SiteLayout active={category.slug} title={category.title} locale={locale} includeChineseFont={category.kind === 'research'}>
+  <section class:list={["content-page", `category-${category.slug}`, { "research-page": category.kind === 'research' }]}>
+    {category.kind === 'research' ? (
+      <div class="research-list">
+        {works.map((work, index) => {
+          const articleLanguage = researchArticleLanguage(category.works[index]);
+          return (
+            <details class="research-item" data-research-id={`research-${work.slug}`} data-article-language={locale === 'en' && articleLanguage !== 'zh' ? 'en' : articleLanguage}>
+              <summary><span>{work.title}</span><span class="accordion-icon" aria-hidden="true"></span></summary>
+              <div class="research-reveal">
+                <div class="research-copy">
+                  {workBodySections(work).map((block) => <ContentBlock block={block} articleLanguage={articleLanguage} locale={locale} research={true} />)}
+                </div>
+              </div>
+            </details>
+          );
+        })}
+      </div>
+    ) : (
+      <div class="work-grid" data-work-masonry={category.kind === 'masonry' ? '' : undefined}>
+        {works.map((work, index) => (
+          <a class="work-card" data-thumb-aspect={thumbnails[index].aspect} style={thumbnailStyle(thumbnails[index])} href={`${routeBase}works/${category.slug}/${work.slug}/`}>
+            <div class="work-image-wrap">
+              {work.image && <img src={imageSrc(work.image, base)} alt={work.title} width={thumbnails[index].width} height={thumbnails[index].height} loading={index < 4 ? 'eager' : 'lazy'} />}
+              <span class="work-hover-title"><span>{work.title}</span><small>{work.type}</small></span>
+            </div>
+          </a>
+        ))}
+      </div>
+    )}
+  </section>
+  <script>import '../../scripts/work-card-activate.ts';</script>
+</SiteLayout>

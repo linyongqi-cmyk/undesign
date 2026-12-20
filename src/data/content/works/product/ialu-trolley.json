@@ -12,6 +12,10 @@
       "text": [
         "私たちの周りにある都市建築は、多くの場合その構造をファサードという「皮膚」の内側に隠している。しかし、その皮膚を剥がし、内部の骨格を露出させると、そこには機能と力が織りなす純粋な美が現れる。さらにその骨格自体が建築の主体となるとき、構造は都市の記憶を刻む象徴へと昇華されるのである。ですから、私は都市の骨格を日常のスケールに縮小し、感じられるモノを生活に溶け込みたい。",
         "このワゴンには異なる種類のアルミフレームが使用されている。主要な荷重を支える構造には強度の高い2040Eを採用し、その他の部分にはより細めの2020Vを使用している。また、穴あきアクリル板を天板として用いている。"
+      ],
+      "textEn": [
+        "Most urban architecture around us conceals its structure behind the “skin” of a facade. Peel that skin away to expose the inner skeleton, and a pure beauty of function and structural force appears. When the skeleton itself becomes the primary form of a building, structure turns into a symbol bearing the memory of the city. By scaling these urban skeletons down to domestic scale, I aim to weave their tangible presence into daily life.",
+        "This trolley combines two aluminum profile types: rigid 2040E extrusions carry the primary load, while slimmer 2020V profiles form the secondary frame. Perforated acrylic sheets serve as the shelves."
       ]
     },
     {
@@ -45,6 +49,7 @@
       "linkText": "Public Condenser, by: Muoto, 2016",
       "href": "https://www.studiomuoto.com/en/lieu-de-vie/",
       "caption": "都市の骨格：都市で人の活動場所\n柱と梁で構成されたシンプルなフレーム構造は、大きな平面を支えるのに適する。最小限の構造だが、機能性はしっかり確保されている。屋上運動場では、ボールや利用者の安全確保のため、梁を高く設置し飛び出し防止を図っている。",
+      "captionEn": "Urban Skeleton: Civic Activity Platform\nA pared-back post-and-beam frame suited to supporting wide open planes. Despite its minimal structure, it maintains full utility. On the rooftop sports court, tall beams enclose the perimeter to keep balls and players safely inside.",
       "displayWidth": 65,
       "mobile": {
         "hidden": true
@@ -57,6 +62,9 @@
           "kind": "note",
           "text": [
             "同じシリーズの作品はこちらです。"
+          ],
+          "textEn": [
+            "Other works in this series:"
           ]
         },
         {

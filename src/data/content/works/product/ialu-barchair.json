@@ -12,6 +12,10 @@
       "text": [
         "私たちの周りにある都市建築は、多くの場合その構造をファサードという「皮膚」の内側に隠している。しかし、その皮膚を剥がし、内部の骨格を露出させると、そこには機能と力が織りなす純粋な美が現れる。さらにその骨格自体が建築の主体となるとき、構造は都市の記憶を刻む象徴へと昇華されるのである。ですから、私は都市の骨格を日常のスケールに縮小し、感じられるモノを生活に溶け込みたい。",
         "このバーチェアには主に4040を使用し、座面は角Rを付けた4040Rというタイプを用いた。形態は機能に従うという原則に従ってデザインし、余分な飾りが一切ない。アルミフレームの90度で組み立てる特徴のため、制作することは立体構成の練習のように。"
+      ],
+      "textEn": [
+        "Most urban architecture around us conceals its structure behind the “skin” of a facade. Peel that skin away to expose the inner skeleton, and a pure beauty of function and structural force appears. When the skeleton itself becomes the primary form of a building, structure turns into a symbol bearing the memory of the city. By scaling these urban skeletons down to domestic scale, I aim to weave their tangible presence into daily life.",
+        "This bar chair uses 4040 aluminum extrusions for the main frame and rounded-edge 4040R profiles for the seat. Designed around the principle that form follows function, it strips away every unnecessary ornament. Because aluminum profiles join at 90-degree angles, assembling the chair feels like an exercise in three-dimensional composition."
       ]
     },
     {
@@ -45,6 +49,7 @@
       "linkText": "Informationszentrum und Aussichtsturm Tagebau Nochten, by: Planungsgruppe ABV GmbH, 2008",
       "href": "https://www.pps-architekten.de/index.php/project/informationszentrum-und-aussichtsturm-tagebau-nochten/",
       "caption": "都市の骨格：都市を眺める展望台\n垂直方向に細長く伸びる高層の構造物。中心の壁状構造からは複数の展望台が外側へ張り出しており、それぞれが空中に浮かぶような印象を与える。",
+      "captionEn": "Urban Skeleton: Observation Tower Overlooking the City\nA slender, towering vertical structure. Several observation decks cantilever outward from a central wall-like core, each appearing to float in midair.",
       "displayWidth": 65,
       "mobile": {
         "hidden": true
@@ -57,6 +62,9 @@
           "kind": "note",
           "text": [
             "同じシリーズの作品はこちらです。"
+          ],
+          "textEn": [
+            "Other works in this series:"
           ]
         },
         {

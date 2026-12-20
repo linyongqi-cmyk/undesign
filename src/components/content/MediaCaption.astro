@@ -6,8 +6,18 @@ import { mediaCaption } from '../../lib/content/media-caption.js';
 
 import { getSiteSettings } from '../../lib/content';
 import { mediaCaptionStyle } from '../../lib/content/media-caption-style.js';
-const { source, articleLanguage } = Astro.props;
-const noteStyle = mediaCaptionStyle(getSiteSettings().typography?.note, articleLanguage);
+import type { Locale } from '../../lib/content/types';
+
+interface Props {
+  source: unknown;
+  articleLanguage?: 'ja' | 'zh';
+  locale?: Locale;
+  research?: boolean;
+}
+
+const { source, articleLanguage, locale = 'en' } = Astro.props;
+const styleLanguage = articleLanguage === 'zh' ? 'zh' : (locale === 'en' ? 'en' : (articleLanguage || ''));
+const noteStyle = mediaCaptionStyle(getSiteSettings().typography?.note, styleLanguage);
 const caption = mediaCaption(source);
 ---
 {caption ? (

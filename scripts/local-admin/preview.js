@@ -15,16 +15,16 @@ function imagePath(value) {
 }
 
 function editable(tag, className, value, path, options = {}) {
-  const { multiline = false, label = '文本', paragraphs = false, lang = '' } = options;
+  const { multiline = false, label = '文本', paragraphs = false, lang = '', placeholder = '' } = options;
   if (paragraphs) {
-    const content = (Array.isArray(value) ? value : []).map((paragraph, index) => `<p class="editable-paragraph" data-sort-list="${esc(path)}" data-sort-path="${esc(path)}" data-sort-index="${index}" data-sort-item draggable="true"><button class="drag-handle" type="button" draggable="true" aria-label="拖动段落"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="1"/><circle cx="9" cy="5" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="19" r="1"/></svg></button><span ${editableAttrs(`${path}.${index}`, label, false, lang)}>${esc(paragraph)}</span><button class="remove-inline" type="button" data-action="remove" data-path="${esc(path)}" data-index="${index}" aria-label="删除段落">${adminActionIcon('delete')}</button></p>`).join('');
+    const content = (Array.isArray(value) ? value : []).map((paragraph, index) => `<p class="editable-paragraph" data-sort-list="${esc(path)}" data-sort-path="${esc(path)}" data-sort-index="${index}" data-sort-item draggable="true"><button class="drag-handle" type="button" draggable="true" aria-label="拖动段落"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="1"/><circle cx="9" cy="5" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="19" r="1"/></svg></button><span ${editableAttrs(`${path}.${index}`, label, false, lang, placeholder)}>${esc(paragraph)}</span><button class="remove-inline" type="button" data-action="remove" data-path="${esc(path)}" data-index="${index}" aria-label="删除段落">${adminActionIcon('delete')}</button></p>`).join('');
     return `<${tag} class="${esc(className)}" data-sort-list="${esc(path)}">${content}</${tag}>`;
   }
-  return `<${tag} class="${esc(className)}" ${editableAttrs(path, label, multiline, lang)}>${esc(Array.isArray(value) ? value.join('\n\n') : value)}</${tag}>`;
+  return `<${tag} class="${esc(className)}" ${editableAttrs(path, label, multiline, lang, placeholder)}>${esc(Array.isArray(value) ? value.join('\n\n') : value)}</${tag}>`;
 }
 
-function editableAttrs(path, label, multiline, lang = '') {
-  return `contenteditable="plaintext-only" role="textbox" aria-label="${esc(label)}" aria-multiline="${Boolean(multiline)}" data-edit-path="${esc(path)}" ${multiline ? 'data-edit-multiline="true"' : ''} ${lang ? `lang="${esc(lang)}"` : ''}`;
+function editableAttrs(path, label, multiline, lang = '', placeholder = '') {
+  return `contenteditable="plaintext-only" role="textbox" aria-label="${esc(label)}" aria-multiline="${Boolean(multiline)}" data-edit-path="${esc(path)}" ${multiline ? 'data-edit-multiline="true"' : ''} ${lang ? `lang="${esc(lang)}"` : ''} ${placeholder ? `data-edit-placeholder="${esc(placeholder)}"` : ''}`;
 }
 
 function renderHome(site, images) {
@@ -46,18 +46,37 @@ function renderHome(site, images) {
 }
 
 function renderAbout(draft, images) {
-  const facts = (draft.facts || []).map((fact, index) => `<div class="canvas-fact" data-sort-list="facts" data-sort-path="facts" data-sort-index="${index}" data-sort-item draggable="true">${editable('span', '', fact.period, `facts.${index}.period`, { label: '经历时间' })}${editable('span', '', fact.text, `facts.${index}.text`, { label: '经历内容' })}<button class="drag-handle" type="button" draggable="true" aria-label="拖动经历"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="1"/><circle cx="9" cy="5" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="19" r="1"/></svg></button><button class="remove-inline" type="button" data-action="remove" data-path="facts" data-index="${index}" aria-label="删除经历">${adminActionIcon('delete')}</button></div>`).join('');
-  const bio = (key, title, lang) => {
-    const suffix = key === 'biographyJa' ? 'Ja' : 'Zh';
+  const bioLang = ['En', 'Ja', 'Zh'].includes(images.bioLanguage) ? images.bioLanguage : 'En';
+  const isEn = bioLang === 'En';
+  const facts = (draft.facts || []).map((fact, index) => {
+    const periodEl = isEn
+      ? editable('span', '', fact.periodEn || '', `facts.${index}.periodEn`, { label: '英文经历时间', lang: 'en', placeholder: fact.period || '2020 —' })
+      : editable('span', '', fact.period, `facts.${index}.period`, { label: '经历时间' });
+    const textEl = isEn
+      ? editable('span', '', fact.textEn || '', `facts.${index}.textEn`, { label: '英文经历内容', lang: 'en', placeholder: fact.text || 'English description' })
+      : editable('span', '', fact.text, `facts.${index}.text`, { label: '经历内容' });
+    return `<div class="canvas-fact" data-sort-list="facts" data-sort-path="facts" data-sort-index="${index}" data-sort-item draggable="true">${periodEl}${textEl}<button class="drag-handle" type="button" draggable="true" aria-label="拖动经历"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="1"/><circle cx="9" cy="5" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="19" r="1"/></svg></button><button class="remove-inline" type="button" data-action="remove" data-path="facts" data-index="${index}" aria-label="删除经历">${adminActionIcon('delete')}</button></div>`;
+  }).join('');
+  const bio = (key, title, lang, suffix) => {
     const style = Object.entries(biographyTextStyle(draft, suffix))
       .filter(([, value]) => value !== undefined)
       .map(([property, value]) => `${property}:${value}`).join(';');
-    return `<section class="canvas-bio"><div class="bio-copy js-edit-on-double-click" lang="${lang}" style="${esc(style)}" data-bio-copy="${key}" tabindex="0" aria-label="${title}正文，双击编辑">${(draft[key] || []).map(paragraph => `<p>${esc(paragraph)}</p>`).join('')}</div></section>`;
+    const paragraphs = Array.isArray(draft[key]) ? draft[key].filter((item) => typeof item === 'string' && item.trim() !== '') : [];
+    const placeholder = suffix === 'En' ? '双击编辑英文正文' : suffix === 'Zh' ? '双击编辑中文正文' : '双击编辑日文正文';
+    return `<section class="canvas-bio"><div class="bio-copy js-edit-on-double-click" lang="${lang}" style="${esc(style)}" data-bio-copy="${key}" data-empty-placeholder="${esc(placeholder)}" tabindex="0" aria-label="${title}正文，双击编辑">${paragraphs.map(paragraph => `<p>${esc(paragraph)}</p>`).join('')}</div></section>`;
   };
+  const heading = isEn
+    ? `<h1>${editable('span', '', draft.romanizedName, 'romanizedName', { label: '罗马字姓名' })}</h1>`
+    : `<h1>${editable('span', '', draft.name, 'name', { label: '姓名' })} <span>${editable('span', '', draft.romanizedName, 'romanizedName', { label: '罗马字姓名' })}</span></h1>`;
+  const bioMarkup = bioLang === 'En'
+    ? bio('biographyEn', 'English', 'en', 'En')
+    : bioLang === 'Zh'
+      ? bio('biographyZh', 'Chinese', 'zh', 'Zh')
+      : bio('biographyJa', 'Japanese', 'ja', 'Ja');
   return `<div class="canvas-document canvas-about"><section class="about-page"><figure class="portrait canvas-portrait"><img data-bound-image-path="portrait" src="${imagePath(draft.portrait)}" alt="Portrait of ${esc(draft.romanizedName)}" /><div class="cover-image-actions">
     <button class="puck-image-action" type="button" data-action="crop-portrait" aria-label="裁切照片" title="裁切照片" ${draft.portrait ? '' : 'disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v14a2 2 0 0 0 2 2h12M3 7h14a2 2 0 0 1 2 2v12"/></svg></button>
     <label class="puck-image-action cover-image-upload" title="更换照片"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h15l-3-3M20 17H5l3 3M19 7l-3 3M5 17l3-3"/></svg><input type="file" accept="image/jpeg,image/png,image/webp" data-upload-path="portrait" data-upload-group="about" aria-label="更换照片" /></label>
-    </div></figure><div class="about-content"><header class="about-profile"><h1>${editable('span', '', draft.name, 'name', { label: '姓名' })} <span>${editable('span', '', draft.romanizedName, 'romanizedName', { label: '罗马字姓名' })}</span></h1><dl><div class="canvas-facts" data-sort-list="facts">${facts}</div></dl></header><div class="canvas-bio-preview">${images.bioLanguage === 'Zh' ? bio('biographyZh', 'Chinese', 'zh') : bio('biographyJa', 'Japanese', 'ja')}</div></div></section></div>`;
+    </div></figure><div class="about-content"><header class="about-profile">${heading}<dl><div class="canvas-facts" data-sort-list="facts">${facts}</div></dl></header><div class="canvas-bio-preview">${bioMarkup}</div></div></section></div>`;
 }
 
 function renderContact(draft) {

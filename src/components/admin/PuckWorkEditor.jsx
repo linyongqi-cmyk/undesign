@@ -27,6 +27,31 @@ import { imageLinkLabel, mediaCaption, mediaCaptionMaxGap, mediaCaptionMinGap, m
 import { distributePhotographyGallery } from '../../lib/content/photography-gallery-layout.js';
 import { openPhotographyLightbox } from '../../lib/content/photography-lightbox.js';
 import { videoEmbedSource } from '../../lib/content/video-embed.js';
+import { uiCopy } from '../../lib/content/ui-copy.js';
+
+const CanvasLocaleContext = createContext('en');
+const CANVAS_LOCALE_STORAGE_KEY = 'portfolio-admin-canvas-locale';
+
+function readSavedCanvasLocale() {
+  try {
+    return window.sessionStorage?.getItem(CANVAS_LOCALE_STORAGE_KEY) === 'ja' ? 'ja' : 'en';
+  } catch {
+    return 'en';
+  }
+}
+
+function saveCanvasLocale(next) {
+  const value = next === 'ja' ? 'ja' : 'en';
+  try { window.sessionStorage?.setItem(CANVAS_LOCALE_STORAGE_KEY, value); } catch {}
+  return value;
+}
+
+function hasTextItems(items) {
+  return Array.isArray(items) && items.some((item) => {
+    const value = typeof item === 'string' ? item : item?.text;
+    return typeof value === 'string' && value.trim() !== '';
+  });
+}
 
 function textItems(text = '') {
   return (Array.isArray(text) ? text : [text]).map((value, index) => ({ text: value || '', key: `paragraph-${index + 1}` }));
@@ -36,18 +61,22 @@ function selectOptions(paths = []) {
   return [{ label: '未选择', value: '' }, ...paths.map((src) => ({ label: src.split('/').at(-1), value: src }))];
 }
 
-function previewTextStyle(preset = {}, articleLanguage = '', variant = '') {
-  const fonts = { 'system-sans': 'Arial, "Yu Gothic", sans-serif', 'system-serif': 'Georgia, "Yu Mincho", serif', 'noto-sans-jp': '"Noto Sans JP", "Yu Gothic", sans-serif', 'noto-sans-sc': '"Noto Sans SC", "PingFang SC", sans-serif', monospace: 'monospace' };
-  const languageFont = articleLanguage === 'zh' ? fonts['noto-sans-sc'] : fonts['noto-sans-jp'];
+function previewTextStyle(preset = {}, articleLanguage = '', variant = '', canvasLocale = 'ja') {
+  const plexEnJp = '"IBM Plex Sans", "IBM Plex Sans JP", "Yu Gothic", sans-serif';
+  const plexSc = '"IBM Plex Sans", "IBM Plex Sans SC", "PingFang SC", sans-serif';
+  const fonts = { 'system-sans': 'Arial, "Yu Gothic", sans-serif', 'system-serif': 'Georgia, "Yu Mincho", serif', 'ibm-plex-sans': plexEnJp, 'ibm-plex-sans-jp': plexEnJp, 'ibm-plex-sans-sc': plexSc, 'noto-sans-jp': plexEnJp, 'noto-sans-sc': plexSc, monospace: 'monospace' };
+  const languageFont = articleLanguage === 'zh' ? plexSc : plexEnJp;
+  const isEnglishPreview = canvasLocale === 'en' && articleLanguage !== 'zh';
+  const textAlign = isEnglishPreview && preset.textAlign === 'justify' ? 'left' : preset.textAlign || 'left';
   return {
-    fontFamily: ['paragraph', 'subheading', 'note'].includes(variant) && ['ja', 'zh'].includes(articleLanguage) ? languageFont : fonts[preset.fontFamily] || fonts['system-sans'],
+    fontFamily: ['paragraph', 'subheading', 'note'].includes(variant) && !isEnglishPreview && ['ja', 'zh'].includes(articleLanguage) ? languageFont : fonts[preset.fontFamily] || plexEnJp,
     fontSize: Number(preset.fontSize) || 14,
     fontWeight: Number(preset.fontWeight) || 300,
     color: preset.color || '#555555',
     '--text-decoration': preset.textDecoration || 'none',
     lineHeight: Number(preset.lineHeight) || 1.8,
     letterSpacing: (Number(preset.letterSpacing) || 0) + 'px',
-    textAlign: preset.textAlign || 'left',
+    textAlign,
     textDecoration: preset.textDecoration || 'none',
     fontStyle: preset.fontStyle || 'normal',
     textTransform: preset.textTransform || 'none',
@@ -115,7 +144,7 @@ export function PuckTextStylePanel({ type, style, onClose, onConfirm, onStyleCha
     </header>}
     {!inline && <div className="puck-text-style-sample" style={{ ...previewTextStyle(draft), textAlign: 'center', margin: 0 }}>{typographyLabelByType[type]}</div>}
     <div className="puck-text-style-fields">
-      {select('fontFamily', '字体', [['system-sans', '系统无衬线'], ['system-serif', '系统衬线'], [inline ? 'Noto Sans JP' : 'noto-sans-jp', 'Noto Sans JP'], ['monospace', '等宽字体'], ...(inline ? ['Hiragino Sans', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei'].map(font => [font, font]) : [])])}
+      {select('fontFamily', '字体', [[inline ? 'IBM Plex Sans JP' : 'ibm-plex-sans-jp', 'IBM Plex Sans JP'], ...(inline ? [['IBM Plex Sans', 'IBM Plex Sans'], ['IBM Plex Sans SC', 'IBM Plex Sans SC']] : []), ['system-sans', '系统无衬线'], ['system-serif', '系统衬线'], ['monospace', '等宽字体'], ...(inline ? ['Hiragino Sans', 'PingFang SC', 'Microsoft YaHei'].map(font => [font, font]) : [])])}
       <div className="puck-text-style-row">{number('fontSize', '字号', 8, 96, 1, 'px')}{select('fontWeight', '字重', [[100, '100 极细'], [200, '200'], [300, '300 细'], [400, '400 常规'], [500, '500 中等'], [600, '600 半粗'], [700, '700 粗'], [800, '800 特粗']])}</div>
       <div className="puck-text-style-row">{number('lineHeight', '行高', 1, 3, 0.05, '倍')}{number('letterSpacing', '字间距', -2, 12, 0.1, 'px')}</div>
       <div className="puck-text-style-row">{number('paragraphSpacing', '段落间距', 0, 64, 1, 'px')}<TextColorPicker color={draft.color} onChange={(color) => setValue('color', color)} /></div>
@@ -366,40 +395,72 @@ function ParagraphEditor({ paragraphs, className, style, label, autoFocus, onCom
   />;
 }
 
-function PuckInlineTextBlock({ id, text = [], className, style, paragraphStyle, typographyVariant = '' }) {
+function PuckInlineTextBlock({ id, text = [], textEn, className, style, paragraphStyle, typographyVariant = '' }) {
   const { appState, dispatch } = usePuck();
+  const canvasLocale = useContext(CanvasLocaleContext);
   const articleLanguage = appState.data.root?.props?.articleLanguage || '';
-  const languageFont = articleLanguage === 'zh' ? '"Noto Sans SC", "PingFang SC", sans-serif' : '"Noto Sans JP", "Yu Gothic", sans-serif';
-  const effectiveStyle = typographyVariant && ['ja', 'zh'].includes(articleLanguage) ? { ...style, fontFamily: languageFont } : style;
-  return <InlineParagraph historyField={`text:${id}`} text={text} className={className} style={effectiveStyle} paragraphStyle={paragraphStyle} onChange={(nextItems) => {
+  const isEn = canvasLocale === 'en';
+  const hasEn = hasTextItems(textEn);
+  const displayText = isEn ? (hasEn ? textEn : text) : text;
+  const editText = isEn ? (hasEn ? textEn : [{ text: '' }]) : text;
+  const useEnglishStyle = isEn && (hasEn || articleLanguage !== 'zh');
+  const languageFont = articleLanguage === 'zh' ? '"IBM Plex Sans", "IBM Plex Sans SC", "PingFang SC", sans-serif' : '"IBM Plex Sans", "IBM Plex Sans JP", "Yu Gothic", sans-serif';
+  const baseStyle = useEnglishStyle && style?.textAlign === 'justify' ? { ...style, textAlign: 'left' } : style;
+  const effectiveStyle = typographyVariant && !useEnglishStyle && ['ja', 'zh'].includes(articleLanguage) ? { ...baseStyle, fontFamily: languageFont } : baseStyle;
+  return <InlineParagraph historyField={`text:${id}:${isEn ? 'en' : 'ja'}`} text={displayText} editText={editText} fallback={isEn && !hasEn} className={className} style={effectiveStyle} paragraphStyle={paragraphStyle} onChange={(nextItems) => {
+    const key = isEn ? 'textEn' : 'text';
     dispatch({ type: 'setData', data: (previous) => updateBlockProps(previous, id, (props) => ({
       ...props,
-      text: nextItems.map((value, index) => ({ ...props.text?.[index], text: value })),
+      [key]: nextItems.map((value, index) => ({ ...props[key]?.[index], text: value })),
     })) });
   }} />;
 }
 
-function PuckInlineSubheadingBlock({ id, text = '', style }) {
+function PuckInlineSubheadingBlock({ id, text = '', textEn = '', style }) {
   const { appState, dispatch } = usePuck();
   const viewport = useContext(CanvasViewportContext);
+  const canvasLocale = useContext(CanvasLocaleContext);
   const [editing, setEditing] = useState(false);
   const articleLanguage = appState.data.root?.props?.articleLanguage || '';
-  const languageFont = articleLanguage === 'zh' ? '"Noto Sans SC", "PingFang SC", sans-serif' : '"Noto Sans JP", "Yu Gothic", sans-serif';
-  const effectiveStyle = ['ja', 'zh'].includes(articleLanguage) ? { ...style, fontFamily: languageFont } : style;
+  const isEn = canvasLocale === 'en';
+  const hasEn = typeof textEn === 'string' && textEn.trim() !== '';
+  const displayValue = isEn ? (hasEn ? textEn : text) : text;
+  const editValue = isEn ? (textEn || '') : text;
+  const useEnglishStyle = isEn && (hasEn || articleLanguage !== 'zh');
+  const languageFont = articleLanguage === 'zh' ? '"IBM Plex Sans", "IBM Plex Sans SC", "PingFang SC", sans-serif' : '"IBM Plex Sans", "IBM Plex Sans JP", "Yu Gothic", sans-serif';
+  const baseStyle = useEnglishStyle && style?.textAlign === 'justify' ? { ...style, textAlign: 'left' } : style;
+  const effectiveStyle = !useEnglishStyle && ['ja', 'zh'].includes(articleLanguage) ? { ...baseStyle, fontFamily: languageFont } : baseStyle;
+  const key = isEn ? 'textEn' : 'text';
   const commit = (paragraphs) => {
     setEditing(false);
     const next = paragraphs[0] || '';
-    if (next !== text) dispatch({ type: 'setData', data: (previous) => updateBlockProps(previous, id, (props) => ({ ...props, text: next })) });
+    if (next !== editValue) dispatch({ type: 'setData', data: (previous) => updateBlockProps(previous, id, (props) => ({ ...props, [key]: next })) });
   };
-  return editing && viewport === 'desktop' ? <ParagraphEditor className="detail-subheading text-style-subheading puck-paragraph-editor" style={effectiveStyle} paragraphs={[text]} historyField={`subheading:${id}`} label="编辑正文小标题" autoFocus onLiveChange={(paragraphs) => { const next = paragraphs[0] || ''; dispatch({ type: 'setData', data: (previous) => updateBlockProps(previous, id, (props) => ({ ...props, text: next })) }); }} onCommit={commit} onCancel={() => setEditing(false)} />
-    : <h2 data-history-field={`subheading:${id}`} className="detail-subheading text-style-subheading puck-inline-editable" style={effectiveStyle} title={viewport === 'mobile' ? undefined : '双击直接编辑'} onDoubleClick={(event) => { if (viewport === 'mobile') return; event.preventDefault(); event.stopPropagation(); setEditing(true); }}>{text || '正文小标题'}</h2>;
+  return editing && viewport === 'desktop' ? <ParagraphEditor className="detail-subheading text-style-subheading puck-paragraph-editor" style={effectiveStyle} paragraphs={[editValue]} historyField={`subheading:${id}:${isEn ? 'en' : 'ja'}`} label={isEn ? '编辑英文小标题' : '编辑正文小标题'} autoFocus onLiveChange={(paragraphs) => { const next = paragraphs[0] || ''; dispatch({ type: 'setData', data: (previous) => updateBlockProps(previous, id, (props) => ({ ...props, [key]: next })) }); }} onCommit={commit} onCancel={() => setEditing(false)} />
+    : <h2 data-history-field={`subheading:${id}:${isEn ? 'en' : 'ja'}`} data-locale-fallback={isEn && !hasEn ? 'true' : undefined} className="detail-subheading text-style-subheading puck-inline-editable" style={effectiveStyle} title={viewport === 'mobile' ? undefined : (isEn ? '双击编辑英文小标题' : '双击直接编辑')} onDoubleClick={(event) => { if (viewport === 'mobile') return; event.preventDefault(); event.stopPropagation(); setEditing(true); }}>{displayValue || (isEn ? 'English subheading' : '正文小标题')}</h2>;
 }
 
-function InlineParagraph({ historyField, text, className, style, paragraphStyle, onChange }) {
+function PuckInlineQuoteBlock({ id, quote = '', quoteEn = '' }) {
+  const viewport = useContext(CanvasViewportContext);
+  const canvasLocale = useContext(CanvasLocaleContext);
+  const { dispatch } = usePuck();
+  const isEn = canvasLocale === 'en';
+  const hasEn = typeof quoteEn === 'string' && quoteEn.trim() !== '';
+  const displayText = isEn ? (hasEn ? quoteEn : quote) : quote;
+  const editText = isEn ? (quoteEn || '') : quote;
+  const key = isEn ? 'quoteEn' : 'quote';
+  return <InlineParagraph historyField={`quote:${id}:${isEn ? 'en' : 'ja'}`} text={displayText} editText={editText} fallback={isEn && !hasEn} className="puck-detail-quote" onChange={(paragraphs) => {
+    dispatch({ type: 'setData', data: (previous) => updateBlockProps(previous, id, (props) => ({ ...props, [key]: paragraphs.join('\n\n') })) });
+  }} />;
+}
+
+function InlineParagraph({ historyField, text, editText, fallback = false, className, style, paragraphStyle, onChange }) {
   const viewport = useContext(CanvasViewportContext);
   const [editing, setEditing] = useState(false);
   const items = Array.isArray(text) ? text : [{ text: String(text || '') }];
-  const paragraphs = items.map((item) => item.text || '');
+  const sourceEdit = editText !== undefined ? editText : text;
+  const editItems = Array.isArray(sourceEdit) ? sourceEdit : [{ text: String(sourceEdit || '') }];
+  const paragraphs = editItems.map((item) => item.text || '');
   const beginEditing = (event) => {
     if (viewport === 'mobile') return;
     event.preventDefault();
@@ -422,7 +483,7 @@ function InlineParagraph({ historyField, text, className, style, paragraphStyle,
     onLiveChange={onChange}
     onCommit={finishEditing}
     onCancel={() => setEditing(false)}
-  /> : <div data-history-field={historyField} className={`${className} puck-inline-editable puck-inline-document`} style={style} title={viewport === 'mobile' ? undefined : '双击直接编辑'} onDoubleClick={beginEditing}>
+  /> : <div data-history-field={historyField} data-locale-fallback={fallback ? 'true' : undefined} className={`${className} puck-inline-editable puck-inline-document`} style={style} title={viewport === 'mobile' ? undefined : '双击直接编辑'} onDoubleClick={beginEditing}>
     {items.map((item, index) => {
       const pStyle = paragraphStyle?.(index);
       const finalStyle = index === items.length - 1 && pStyle ? { ...pStyle, marginBottom: 0 } : pStyle;
@@ -431,13 +492,48 @@ function InlineParagraph({ historyField, text, className, style, paragraphStyle,
   </div>;
 }
 
-function specificationRows(items, dimensions, material, date) {
-  if (Array.isArray(items) && items.length) return items.map((item) => ({ label: String(item.label || ''), value: String(item.value || '') }));
-  return [
-    { label: 'dimensions', value: String(dimensions || '') },
-    { label: 'material', value: String(material || '') },
-    { label: 'date', value: String(date || '') },
-  ];
+function specificationRows(items, dimensions, material, date, locale = 'ja') {
+  const base = Array.isArray(items) && items.length
+    ? items.map((item) => ({
+      label: String(item.label || ''),
+      value: String(item.value || ''),
+      ...(item.labelEn ? { labelEn: String(item.labelEn) } : {}),
+      ...(item.valueEn ? { valueEn: String(item.valueEn) } : {}),
+    }))
+    : [
+      { label: 'dimensions', value: String(dimensions || '') },
+      { label: 'material', value: String(material || '') },
+      { label: 'date', value: String(date || '') },
+    ];
+  if (locale !== 'en') return base.map(({ label, value }) => ({ label, value }));
+  return base.map((item) => ({
+    label: item.labelEn || item.label,
+    value: item.valueEn || item.value,
+  }));
+}
+
+function mergeSpecificationLocaleRows(existingItems, nextRows, dimensions, material, date, locale) {
+  const base = Array.isArray(existingItems) && existingItems.length
+    ? existingItems.map((item) => ({ ...item, label: String(item.label || ''), value: String(item.value || '') }))
+    : [
+      { label: 'dimensions', value: String(dimensions || '') },
+      { label: 'material', value: String(material || '') },
+      { label: 'date', value: String(date || '') },
+    ];
+  if (locale !== 'en') {
+    return nextRows.map((row, index) => ({
+      ...(base[index] || {}),
+      label: row.label,
+      value: row.value,
+    }));
+  }
+  return nextRows.map((row, index) => {
+    const original = base[index] || { label: row.label, value: row.value };
+    const next = { label: original.label, value: original.value };
+    if (row.label !== original.label) next.labelEn = row.label;
+    if (row.value !== original.value) next.valueEn = row.value;
+    return next;
+  });
 }
 
 function specificationEditorText(rows) {
@@ -474,10 +570,13 @@ function PuckInlineSpecificationsBlock({ id, ...props }) {
 }
 
 function InlineSpecifications({ historyField, items, dimensions = '', material = '', date = '', style, onChange }) {
+  const canvasLocale = useContext(CanvasLocaleContext);
   const [editing, setEditing] = useState(false);
   const editorRef = useRef(null);
   const [draft, setDraft] = useState('');
-  const rows = specificationRows(items, dimensions, material, date);
+  const rows = specificationRows(items, dimensions, material, date, canvasLocale);
+  const effectiveStyle = canvasLocale === 'en' && style?.textAlign === 'justify' ? { ...style, textAlign: 'left' } : style;
+  const emit = (nextRows) => onChange(mergeSpecificationLocaleRows(items, nextRows, dimensions, material, date, canvasLocale));
   useEffect(() => editing ? registerOverlayPortal(editorRef.current, { disableDrag: true }) : undefined, [editing]);
   const rowsSignature = JSON.stringify(rows);
   useEffect(() => {
@@ -496,7 +595,7 @@ function InlineSpecifications({ historyField, items, dimensions = '', material =
     const nextRows = parseSpecificationLines(event.currentTarget.value);
     setEditing(false);
     if (JSON.stringify(nextRows) === JSON.stringify(rows)) return;
-    onChange(nextRows);
+    emit(nextRows);
   };
   const restoreAndClose = (event) => {
     event.preventDefault();
@@ -506,17 +605,17 @@ function InlineSpecifications({ historyField, items, dimensions = '', material =
   };
   return editing ? <textarea
     ref={editorRef}
-    data-history-field={historyField}
+    data-history-field={`${historyField}:${canvasLocale}`}
     className="puck-inline-textarea puck-inline-specifications-textarea"
-    style={{ ...style, fieldSizing: 'content', width: '100%', height: 'auto', minBlockSize: '3lh' }}
+    style={{ ...effectiveStyle, fieldSizing: 'content', width: '100%', height: 'auto', minBlockSize: '3lh' }}
     rows={Math.max(3, rows.length)}
     value={draft}
-    aria-label="编辑作品参数"
-    onChange={(event) => { setDraft(event.target.value); resizeTextArea(event.target); if (!event.nativeEvent.isComposing) onChange(parseSpecificationLines(event.target.value)); }}
-    onCompositionEnd={(event) => onChange(parseSpecificationLines(event.currentTarget.value))}
+    aria-label={canvasLocale === 'en' ? '编辑英文作品参数' : '编辑作品参数'}
+    onChange={(event) => { setDraft(event.target.value); resizeTextArea(event.target); if (!event.nativeEvent.isComposing) emit(parseSpecificationLines(event.target.value)); }}
+    onCompositionEnd={(event) => emit(parseSpecificationLines(event.currentTarget.value))}
     onBlur={finishEditing}
     onKeyDown={(event) => { event.stopPropagation(); if (event.key === 'Escape') restoreAndClose(event); }}
-  /> : <div data-history-field={historyField} className="split-detail-specifications detail-specifications text-style-specifications puck-inline-specifications puck-inline-editable" style={style} title="双击直接编辑" onDoubleClick={beginEditing}>
+  /> : <div data-history-field={`${historyField}:${canvasLocale}`} className="split-detail-specifications detail-specifications text-style-specifications puck-inline-specifications puck-inline-editable" style={effectiveStyle} title={canvasLocale === 'en' ? '双击编辑英文参数' : '双击直接编辑'} onDoubleClick={beginEditing}>
     {rows.map((row, index) => <div key={`${row.label}-${index}`}><dt>{row.label}:</dt>{' '}<dd>{row.value}</dd></div>)}
   </div>;
 }
@@ -594,8 +693,9 @@ async function fixedRowImageFits({ id, rowElement, candidateAspect, appState, ge
   return available <= 0 || projectedWidth <= available + 1;
 }
 
-function PuckImageEditor({ id, src = '', alt = '', showComponentActions = true, onDeleteImage, onImageChange, onNaturalAspect, showActions = true, showImageAdjustments = true, showHoverZoom = true, extraActions, showEmptyAddButton = true, uniformCropAspect = false, uniformComposition = false, imageFieldKey = '', uploadImage, imageListPath = '', imageIndex = -1, hoverZoom, cropAspect, cropScale = 1, cropPosition = 'center', mobileCropAspect, mobileCropScale, mobileCropPosition, mobileBar, caption = '', captionSettings, linkLabel, photographyDescription = '', showPhotographyDescription = false, onPhotographyPreview, showCaption = true, showLink = true }) {
+function PuckImageEditor({ id, src = '', alt = '', altEn = '', showComponentActions = true, onDeleteImage, onImageChange, onNaturalAspect, showActions = true, showImageAdjustments = true, showHoverZoom = true, extraActions, showEmptyAddButton = true, uniformCropAspect = false, uniformComposition = false, imageFieldKey = '', uploadImage, imageListPath = '', imageIndex = -1, hoverZoom, cropAspect, cropScale = 1, cropPosition = 'center', mobileCropAspect, mobileCropScale, mobileCropPosition, mobileBar, caption = '', captionEn = '', captionSettings, linkLabel, photographyDescription = '', photographyDescriptionEn = '', showPhotographyDescription = false, onPhotographyPreview, showCaption = true, showLink = true }) {
   const viewport = useContext(CanvasViewportContext);
+  const canvasLocale = useContext(CanvasLocaleContext);
   const imageSizingState = usePuck();
   const blockData = findBlockById(imageSizingState.appState.data, id);
   const displayHeight = blockData?.props?.displayHeight;
@@ -607,7 +707,7 @@ function PuckImageEditor({ id, src = '', alt = '', showComponentActions = true, 
   const [imageFitError, setImageFitError] = useState('');
   const transientPreviewRef = useRef('');
   const displaySrc = previewSrc || src;
-  const captionValue = showCaption ? mediaCaption({ caption, captionSettings }) : null;
+  const captionValue = showCaption ? mediaCaption({ caption, captionEn, captionSettings }, canvasLocale) : null;
   const previousSrcRef = useRef(src);
   useEffect(() => {
     if (src !== previousSrcRef.current) {
@@ -739,10 +839,10 @@ function PuckImageEditor({ id, src = '', alt = '', showComponentActions = true, 
     {showActions && <div className="puck-image-actions" onPointerDown={(event) => event.stopPropagation()} onMouseDown={(event) => event.stopPropagation()}>
       {isMobileViewport ? (mobileBar || (showComponentActions ? <MobileOverrideBar label="图片" mobile={blockData?.props?.mobile} supportsWidth supportsCrop={Boolean(displaySrc)} hasMobileCrop={hasMobileCrop} onChangeMobile={(nextMobile) => dispatch({ type: 'setData', data: (prev) => updateBlockProps(prev, id, (props) => ({ ...props, mobile: nextMobile })) })} onOpenMobileCrop={openMobileCrop} onResetMobileCrop={resetMobileCrop} /> : null)) : <CanvasActionMenu disabled={!displaySrc}>
       {extraActions}
-      {showPhotographyDescription && <CanvasPopoverAction label="摄影说明" icon="edit" wide feedbackText="已应用" fields={(close) => <PhotographyDescriptionFields description={photographyDescription} onApply={(value) => updateImage({ photographyDescription: value })} onClose={close} />} />}
+      {showPhotographyDescription && <CanvasPopoverAction label="摄影说明" icon="edit" wide feedbackText="已应用" fields={(close) => <PhotographyDescriptionFields description={photographyDescription} descriptionEn={photographyDescriptionEn} onApply={(patch) => updateImage(patch)} onClose={close} />} />}
       {showPhotographyDescription && onPhotographyPreview && <button className="puck-image-action" type="button" aria-label="预览放大" title="预览放大" onClick={(event) => { event.stopPropagation(); onPhotographyPreview(event.currentTarget, editorRef.current); }}><AdminActionIcon name="zoomIn" /></button>}
       {displaySrc && <>
-        {showCaption && <MediaCaptionAction caption={caption} captionSettings={captionSettings} onChange={(patch) => updateImage(captionPatch(patch, { caption, captionSettings }))} />}
+        {showCaption && <MediaCaptionAction caption={caption} captionEn={captionEn} captionSettings={captionSettings} onChange={(patch) => updateImage(captionPatch(patch, { caption, captionEn, captionSettings }, canvasLocale))} />}
         {showLink && <ImageLinkAction linkLabel={linkLabel} onChange={(patch) => updateImage(patch)} />}
         {showImageAdjustments && showHoverZoom && <CanvasPopoverAction label="图片悬停效果" icon="zoomIn" fields={close => <ImageHoverSettings value={hoverZoom} onChange={(value) => { updateImage({ hoverZoom: value }); close(); }} getFrame={() => editorRef.current?.querySelector('.puck-image-viewport')} />} />}
         {showImageAdjustments && <button className="puck-image-action cover-image-action" type="button" data-image-action="crop" aria-label="裁切图片" title="裁切图片"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2v14a2 2 0 0 0 2 2h14M18 22V8a2 2 0 0 0-2-2H2" /></svg></button>}
@@ -759,13 +859,14 @@ function PuckImageEditor({ id, src = '', alt = '', showComponentActions = true, 
 
 function PhotographyGalleryCanvas({ gallery = [], uploadImage, lightboxEnabled = false, layoutVariant = 'columns' }) {
   const { dispatch } = usePuck();
+  const canvasLocale = useContext(CanvasLocaleContext);
   const typography = useContext(IndentTypographyContext);
   const fileInput = useRef(null);
   const [uploading, setUploading] = useState(false);
   const [draggedIndex, setDraggedIndex] = useState(-1);
   const [naturalAspects, setNaturalAspects] = useState({});
   const items = gallery.map((image) => typeof image === 'string' ? { src: image } : image).filter((image) => image?.src);
-  const descriptionStyle = photographyLightboxStyle(typography);
+  const descriptionStyle = photographyLightboxStyle(typography, canvasLocale);
   const galleryItems = items.map((image, index) => ({
     image,
     index,
@@ -836,14 +937,15 @@ function PhotographyGalleryCanvas({ gallery = [], uploadImage, lightboxEnabled =
         if (Number.isInteger(from)) moveItem(from, index);
         setDraggedIndex(-1);
       }}>
-        <PuckImageEditor id={`photography-gallery-${index}`} src={image.src} alt={image.alt || ''} caption={image.caption || ''} captionSettings={image.captionSettings} cropAspect={image.cropAspect} cropScale={image.cropScale} cropPosition={image.cropPosition} linkLabel={image.linkLabel} photographyDescription={image.photographyDescription || ''} showPhotographyDescription={lightboxEnabled} onPhotographyPreview={(trigger, editor) => openPhotographyLightbox({ items: items.map((entry, itemIndex) => ({ ...entry, id: `gallery-${itemIndex}`, aspect: Number(entry.cropAspect) || naturalAspects[entry.src] || 1, element: document.querySelector(`[data-photography-gallery-item][data-gallery-order="${itemIndex}"]`) })), startId: `gallery-${index}`, baseUrl: import.meta.env.BASE_URL, descriptionStyle, returnFocus: resolvePhotographyLightboxFocusTarget(editor, trigger), frameSelector: '.puck-image-viewport' })} uploadImage={uploadImage} onImageChange={(changes) => replaceItem(index, changes)} onDeleteImage={() => removeItem(index)} onNaturalAspect={(value) => rememberAspect(image.src, value)} showComponentActions={false} showHoverZoom={false} />
+        <PuckImageEditor id={`photography-gallery-${index}`} src={image.src} alt={image.alt || ''} altEn={image.altEn || ''} caption={image.caption || ''} captionEn={image.captionEn || ''} captionSettings={image.captionSettings} cropAspect={image.cropAspect} cropScale={image.cropScale} cropPosition={image.cropPosition} linkLabel={image.linkLabel} photographyDescription={image.photographyDescription || ''} photographyDescriptionEn={image.photographyDescriptionEn || ''} showPhotographyDescription={lightboxEnabled} onPhotographyPreview={(trigger, editor) => openPhotographyLightbox({ items: items.map((entry, itemIndex) => ({ ...entry, photographyDescription: canvasLocale === 'en' && entry.photographyDescriptionEn?.trim() ? entry.photographyDescriptionEn : (entry.photographyDescription || ''), id: `gallery-${itemIndex}`, aspect: Number(entry.cropAspect) || naturalAspects[entry.src] || 1, element: document.querySelector(`[data-photography-gallery-item][data-gallery-order="${itemIndex}"]`) })), startId: `gallery-${index}`, baseUrl: import.meta.env.BASE_URL, descriptionStyle, returnFocus: resolvePhotographyLightboxFocusTarget(editor, trigger), frameSelector: '.puck-image-viewport', locale: canvasLocale })} uploadImage={uploadImage} onImageChange={(changes) => replaceItem(index, changes)} onDeleteImage={() => removeItem(index)} onNaturalAspect={(value) => rememberAspect(image.src, value)} showComponentActions={false} showHoverZoom={false} />
       </div>)}</div>)}
     </div>
   </div>;
 }
 
-function PhotographyGallery2ImageBlock({ id, src = '', alt = '', hoverZoom, cropAspect, cropScale = 1, cropPosition = 'center', caption = '', captionSettings, linkLabel, photographyDescription = '', uploadImage }) {
+function PhotographyGallery2ImageBlock({ id, src = '', alt = '', altEn = '', hoverZoom, cropAspect, cropScale = 1, cropPosition = 'center', caption = '', captionEn = '', captionSettings, linkLabel, photographyDescription = '', photographyDescriptionEn = '', uploadImage }) {
   const { appState } = usePuck();
+  const canvasLocale = useContext(CanvasLocaleContext);
   const typography = useContext(IndentTypographyContext);
   const [naturalAspect, setNaturalAspect] = useState(1);
   const aspect = Number(cropAspect) > 0 ? Number(cropAspect) : naturalAspect || 1;
@@ -851,21 +953,22 @@ function PhotographyGallery2ImageBlock({ id, src = '', alt = '', hoverZoom, crop
   const index = zone.findIndex((block) => block.props?.id === id);
   const lightboxEnabled = appState.data.root?.props?.photographyLightboxEnabled === true;
   if (index < 0) {
-    const imageEditor = <PuckImageEditor id={id} src={src} alt={alt} hoverZoom={hoverZoom} cropAspect={cropAspect} cropScale={cropScale} cropPosition={cropPosition} caption={caption} captionSettings={captionSettings} linkLabel={linkLabel} photographyDescription={photographyDescription} uploadImage={uploadImage} />;
+    const imageEditor = <PuckImageEditor id={id} src={src} alt={alt} altEn={altEn} hoverZoom={hoverZoom} cropAspect={cropAspect} cropScale={cropScale} cropPosition={cropPosition} caption={caption} captionEn={captionEn} captionSettings={captionSettings} linkLabel={linkLabel} photographyDescription={photographyDescription} photographyDescriptionEn={photographyDescriptionEn} uploadImage={uploadImage} />;
     return <MediaPlacementDrop id={id}><StandaloneImageActions id={id}>{imageEditor}</StandaloneImageActions></MediaPlacementDrop>;
   }
-  const descriptionStyle = photographyLightboxStyle(typography);
+  const descriptionStyle = photographyLightboxStyle(typography, canvasLocale);
   const openPreview = (trigger, editor) => {
     const items = zone.filter((block) => block.type === 'ImageBlock').map((block, itemIndex) => ({
       ...block.props,
+      photographyDescription: canvasLocale === 'en' && block.props.photographyDescriptionEn?.trim() ? block.props.photographyDescriptionEn : (block.props.photographyDescription || ''),
       id: `gallery-${itemIndex}`,
       aspect: Number(block.props.cropAspect) || undefined,
       element: document.querySelector(`[data-photography-gallery-item][data-gallery-order="${itemIndex}"]`),
     }));
-    openPhotographyLightbox({ items, startId: `gallery-${index}`, baseUrl: import.meta.env.BASE_URL, descriptionStyle, returnFocus: resolvePhotographyLightboxFocusTarget(editor, trigger), frameSelector: '.puck-image-viewport' });
+    openPhotographyLightbox({ items, startId: `gallery-${index}`, baseUrl: import.meta.env.BASE_URL, descriptionStyle, returnFocus: resolvePhotographyLightboxFocusTarget(editor, trigger), frameSelector: '.puck-image-viewport', locale: canvasLocale });
   };
   return <div className="photography-gallery2-item" data-photography-gallery-item data-gallery-order={index} style={{ '--photo2-aspect': aspect }}>
-    <PuckImageEditor id={id} src={src} alt={alt} hoverZoom={hoverZoom} cropAspect={cropAspect} cropScale={cropScale} cropPosition={cropPosition} caption={caption} captionSettings={captionSettings} linkLabel={linkLabel} photographyDescription={photographyDescription} showPhotographyDescription={lightboxEnabled} onPhotographyPreview={lightboxEnabled ? openPreview : undefined} onNaturalAspect={setNaturalAspect} showHoverZoom={false} uploadImage={uploadImage} />
+    <PuckImageEditor id={id} src={src} alt={alt} altEn={altEn} hoverZoom={hoverZoom} cropAspect={cropAspect} cropScale={cropScale} cropPosition={cropPosition} caption={caption} captionEn={captionEn} captionSettings={captionSettings} linkLabel={linkLabel} photographyDescription={photographyDescription} photographyDescriptionEn={photographyDescriptionEn} showPhotographyDescription={lightboxEnabled} onPhotographyPreview={lightboxEnabled ? openPreview : undefined} onNaturalAspect={setNaturalAspect} showHoverZoom={false} uploadImage={uploadImage} />
   </div>;
 }
 
@@ -915,8 +1018,9 @@ function PhotographyGallery2Canvas({ uploadImage }) {
   </div>;
 }
 
-function PuckImageCarouselEditor({ id, images = [], caption = '', captionSettings, uploadImage, extraActions, imageListPath = 'images', showComponentActions = true, showAddImages = true, onDeleteImage, uniformComposition = false, mobileBar }) {
+function PuckImageCarouselEditor({ id, images = [], caption = '', captionEn = '', captionSettings, uploadImage, extraActions, imageListPath = 'images', showComponentActions = true, showAddImages = true, onDeleteImage, uniformComposition = false, mobileBar }) {
   const viewport = useContext(CanvasViewportContext);
+  const canvasLocale = useContext(CanvasLocaleContext);
   const { appState, dispatch, getSelectorForId } = usePuck();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [previewImages, setPreviewImages] = useState(null);
@@ -925,7 +1029,7 @@ function PuckImageCarouselEditor({ id, images = [], caption = '', captionSetting
   const replaceTargetRef = useRef(null);
   const editorRef = useRef(null);
   const visibleImages = previewImages || images;
-  const captionValue = mediaCaption({ caption, captionSettings });
+  const captionValue = mediaCaption({ caption, captionEn, captionSettings }, canvasLocale);
   const current = visibleImages[currentIndex] || { src: '', alt: '', cropScale: 1, cropPosition: 'center' };
   useEffect(() => {
     if (currentIndex >= visibleImages.length && visibleImages.length) setCurrentIndex(visibleImages.length - 1);
@@ -939,7 +1043,7 @@ function PuckImageCarouselEditor({ id, images = [], caption = '', captionSetting
   // a composition), never to one slide.
   const captionPath = imageListPath.replace(/\.images$/, '');
   const updateCaption = (patch) => {
-    const next = captionPatch(patch, { caption, captionSettings });
+    const next = captionPatch(patch, { caption, captionEn, captionSettings }, canvasLocale);
     dispatch({ type: 'setData', data: (previous) => updateBlockProps(previous, id, (props) => captionPath
       ? withPathValue(props, captionPath, { ...(valueAtPath(props, captionPath) || {}), ...next })
       : { ...props, ...next }) });
@@ -1097,7 +1201,7 @@ function PuckImageCarouselEditor({ id, images = [], caption = '', captionSetting
   /> : mobileBar;
   return <section ref={editorRef} data-caption-position={captionValue ? captionValue.position : undefined} className="puck-image-carousel-editor">
     <CaptionText value={captionValue} position="top" />
-    <PuckImageEditor id={id} src={current.src} alt={current.alt} label="图片轮播" iconName="ImageCarouselBlock" showImageAdjustments={false} showComponentActions={showComponentActions && visibleImages.length > 0} onDeleteImage={onDeleteImage} showEmptyAddButton={false} showCaption={false} showLink={false} uniformCropAspect={!uniformComposition} uniformComposition={uniformComposition} uploadImage={uploadImage} imageListPath={imageListPath} imageIndex={currentIndex} extraActions={<>{showComponentActions && <DisplayWidthAction id={id} />}{extraActions}{showAddImages && visibleImages.length > 0 && <button type="button" data-carousel-action="add" className="puck-image-action cover-image-action" aria-label="添加图片" title="添加图片"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></button>}{visibleImages.length > 0 && <MediaCaptionAction caption={caption} captionSettings={captionSettings} onChange={updateCaption} />}</>} cropAspect={visibleImages[0]?.cropAspect} cropScale={current.cropScale} cropPosition={current.cropPosition} mobileCropAspect={current.mobileCropAspect} mobileCropScale={current.mobileCropScale} mobileCropPosition={current.mobileCropPosition} mobileBar={carouselMobileBar} />
+    <PuckImageEditor id={id} src={current.src} alt={current.alt} label="图片轮播" iconName="ImageCarouselBlock" showImageAdjustments={false} showComponentActions={showComponentActions && visibleImages.length > 0} onDeleteImage={onDeleteImage} showEmptyAddButton={false} showCaption={false} showLink={false} uniformCropAspect={!uniformComposition} uniformComposition={uniformComposition} uploadImage={uploadImage} imageListPath={imageListPath} imageIndex={currentIndex} extraActions={<>{showComponentActions && <DisplayWidthAction id={id} />}{extraActions}{showAddImages && visibleImages.length > 0 && <button type="button" data-carousel-action="add" className="puck-image-action cover-image-action" aria-label="添加图片" title="添加图片"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></button>}{visibleImages.length > 0 && <MediaCaptionAction caption={caption} captionEn={captionEn} captionSettings={captionSettings} onChange={updateCaption} />}</>} cropAspect={visibleImages[0]?.cropAspect} cropScale={current.cropScale} cropPosition={current.cropPosition} mobileCropAspect={current.mobileCropAspect} mobileCropScale={current.mobileCropScale} mobileCropPosition={current.mobileCropPosition} mobileBar={carouselMobileBar} />
     <CaptionText value={captionValue} position="bottom" />
     {viewport === 'desktop' && (visibleImages.length ? <aside className="puck-carousel-thumbnails" aria-label="轮播图片列表" onPointerDown={(event) => event.stopPropagation()}>
       {visibleImages.map((image, index) => <div className="puck-carousel-thumbnail-row" key={`${image.src}-${index}`}>
@@ -1316,9 +1420,9 @@ function PuckMediaCompositionEditor({ id, columns: incomingColumns = [], items: 
     /> : null;
     return <div className={`puck-media-composition-editor-item puck-canvas-action-host${isMobile && itemMobileWrap.active ? ' mobile-override-wrap' : ''}`} {...(isMobile ? itemMobileWrap.attrs : {})} style={{ ...(item.kind === 'content' ? { '--text-block-indent': blockIndentValue(item.block) } : {}), ...(isMobile && itemMobileWrap.width !== undefined ? { '--mobile-display-width': `${itemMobileWrap.width}%` } : {}) }} data-grouped-text={item.kind === 'content' && ['paragraph', 'richText', 'note', 'quote', 'specifications', 'internalLink', 'externalLink'].includes(item.block?.kind) ? '' : undefined} key={`${item.kind || 'image'}-${columnIndex}-${index}`}>
     {item.kind === 'imageCarousel'
-      ? <PuckImageCarouselEditor id={id} images={item.images || []} caption={item.caption} captionSettings={item.captionSettings} imageListPath={`columns.${columnIndex}.items.${index}.images`} showComponentActions={false} showAddImages onDeleteImage={() => removeItem(columnIndex, index)} uniformComposition={false} uploadImage={uploadImage} extraActions={settings} mobileBar={itemMobileBar} />
+      ? <PuckImageCarouselEditor id={id} images={item.images || []} caption={item.caption} captionEn={item.captionEn} captionSettings={item.captionSettings} imageListPath={`columns.${columnIndex}.items.${index}.images`} showComponentActions={false} showAddImages onDeleteImage={() => removeItem(columnIndex, index)} uniformComposition={false} uploadImage={uploadImage} extraActions={settings} mobileBar={itemMobileBar} />
       : item.kind === 'content' ? <><GroupedContentEditor historyField={`group:${id}:${columnIndex}:${index}`} item={item.block} typography={typography} categories={categories} settingsAction={settings} onDelete={() => removeItem(columnIndex, index)} uploadImage={uploadImage} uploadVideo={uploadVideo} onUpdate={(block) => updateColumns((previous) => previous.map((column, c) => c === columnIndex ? { ...column, items: (column.items || []).map((entry, i) => i === index ? { kind: 'content', block, ...(entry.mobile ? { mobile: entry.mobile } : {}) } : entry) } : column))} />{itemMobileBar && <div className="puck-canvas-action-rail">{itemMobileBar}</div>}</>
-      : <PuckImageEditor id={id} src={item.image?.src || ''} alt={item.image?.alt || ''} showComponentActions={false} onDeleteImage={() => removeItem(columnIndex, index)} showEmptyAddButton={!item.image?.src} hoverZoom={item.image?.hoverZoom} cropAspect={item.image?.cropAspect} cropScale={item.image?.cropScale} cropPosition={item.image?.cropPosition} mobileCropAspect={item.image?.mobileCropAspect} mobileCropScale={item.image?.mobileCropScale} mobileCropPosition={item.image?.mobileCropPosition} caption={item.image?.caption} captionSettings={item.image?.captionSettings} linkLabel={item.image?.linkLabel} uploadImage={uploadImage} imageListPath={`columns.${columnIndex}.items`} imageIndex={index} imageFieldKey="image" uniformComposition={false} extraActions={settings} mobileBar={itemMobileBar} />}
+      : <PuckImageEditor id={id} src={item.image?.src || ''} alt={item.image?.alt || ''} altEn={item.image?.altEn || ''} showComponentActions={false} onDeleteImage={() => removeItem(columnIndex, index)} showEmptyAddButton={!item.image?.src} hoverZoom={item.image?.hoverZoom} cropAspect={item.image?.cropAspect} cropScale={item.image?.cropScale} cropPosition={item.image?.cropPosition} mobileCropAspect={item.image?.mobileCropAspect} mobileCropScale={item.image?.mobileCropScale} mobileCropPosition={item.image?.mobileCropPosition} caption={item.image?.caption} captionEn={item.image?.captionEn} captionSettings={item.image?.captionSettings} linkLabel={item.image?.linkLabel} uploadImage={uploadImage} imageListPath={`columns.${columnIndex}.items`} imageIndex={index} imageFieldKey="image" uniformComposition={false} extraActions={settings} mobileBar={itemMobileBar} />}
   </div>;
   };
   const isTextMediaColumn = (column) => (column.items || []).length > 0 && (column.items || []).every((item) => item.kind === 'content' && ['paragraph', 'richText', 'note', 'quote', 'specifications', 'internalLink', 'externalLink'].includes(item.block?.kind));
@@ -1380,72 +1484,81 @@ function PuckMediaCompositionEditor({ id, columns: incomingColumns = [], items: 
 
 function GroupedContentEditor(props) {
   const viewport = useContext(CanvasViewportContext);
+  const canvasLocale = useContext(CanvasLocaleContext);
   const isMobile = viewport === 'mobile';
+  const isEn = canvasLocale === 'en';
   const { historyField, item, typography, categories, settingsAction, onDelete, onUpdate } = props;
   const canIndent = ['paragraph', 'richText', 'note', 'quote', 'specifications', 'internalLink', 'externalLink'].includes(item.kind);
   const indent = canIndent && <BlockIndentAction value={item.blockIndent} size={item.blockIndentSize} defaultSize={Number(typography[item.kind === 'richText' ? 'paragraph' : item.kind]?.fontSize) || 14} onApply={(blockIndent, blockIndentSize) => onUpdate({ ...item, blockIndent, blockIndentSize })} />;
   const actions = (edit) => isMobile ? null : <CanvasActionRail>{settingsAction}{edit}{indent}<DeleteCanvasAction onDelete={onDelete} label="删除组内内容" /></CanvasActionRail>;
   if (['internalLink', 'externalLink'].includes(item.kind)) {
-    return <WorkLinkBlock historyField={historyField} item={item} categories={categories} style={previewTextStyle(typography[item.kind])}
+    return <WorkLinkBlock historyField={historyField} item={item} categories={categories} style={previewTextStyle(typography[item.kind], '', '', canvasLocale)}
       onChange={(patch) => onUpdate({ ...item, ...patch })}
       render={(text, edit) => <>{text}{actions(edit)}</>} />;
   }
   if (['paragraph', 'note', 'richText'].includes(item.kind)) {
     const preset = typography[item.kind === 'note' ? 'note' : 'paragraph'];
-    const text = Array.isArray(item.text) ? item.text.map((value) => ({ text: value })) : item.text;
-    return <><InlineParagraph historyField={historyField} text={text} className="detail-copy puck-grouped-paragraph" style={previewTextStyle(preset)}
+    const jaText = Array.isArray(item.text) ? item.text.map((value) => ({ text: value })) : item.text;
+    const enText = hasTextItems(item.textEn) ? item.textEn.map((value) => ({ text: value })) : null;
+    const displayText = isEn ? (enText || jaText) : jaText;
+    const editText = isEn ? (enText || [{ text: '' }]) : jaText;
+    return <><InlineParagraph historyField={`${historyField}:${canvasLocale}`} text={displayText} editText={editText} fallback={isEn && !enText} className="detail-copy puck-grouped-paragraph" style={previewTextStyle(preset, '', '', canvasLocale)}
       paragraphStyle={() => ({ marginBottom: `${preset?.paragraphSpacing ?? 12}px`, textIndent: `${preset?.textIndent ?? 0}px` })}
-      onChange={(text) => onUpdate({ ...item, text })} />{actions()}</>;
+      onChange={(nextText) => onUpdate({ ...item, [isEn ? 'textEn' : 'text']: nextText })} />{actions()}</>;
   }
   if (item.kind === 'specifications') {
-    return <><InlineSpecifications historyField={historyField} items={item.items} style={previewTextStyle(typography.specifications)} onChange={(items) => onUpdate({ ...item, items })} />{actions()}</>;
+    return <><InlineSpecifications historyField={historyField} items={item.items} style={previewTextStyle(typography.specifications, '', '', canvasLocale)} onChange={(items) => onUpdate({ ...item, items })} />{actions()}</>;
   }
   if (item.kind === 'quote') {
-    return <><InlineParagraph historyField={historyField} text={item.quote} className="puck-detail-quote" onChange={(paragraphs) => onUpdate({ ...item, quote: paragraphs.join('\n\n') })} />{actions()}</>;
+    const hasEn = typeof item.quoteEn === 'string' && item.quoteEn.trim() !== '';
+    return <><InlineParagraph historyField={`${historyField}:${canvasLocale}`} text={isEn ? (hasEn ? item.quoteEn : item.quote) : item.quote} editText={isEn ? (item.quoteEn || '') : item.quote} fallback={isEn && !hasEn} className="puck-detail-quote" onChange={(paragraphs) => onUpdate({ ...item, [isEn ? 'quoteEn' : 'quote']: paragraphs.join('\n\n') })} />{actions()}</>;
   }
   return <><GroupedOtherContent {...props} />{item.kind !== 'localVideo' && item.kind !== 'videoEmbed' && actions()}</>;
 }
 
 function GroupedOtherContent({ item = {}, settingsAction, mobileBar, onUpdate, onDelete, uploadImage, uploadVideo }) {
   const viewport = useContext(CanvasViewportContext);
+  const canvasLocale = useContext(CanvasLocaleContext);
   const isMobile = viewport === 'mobile';
   const fileRef = useRef(null);
   const [uploading, setUploading] = useState(false);
   const update = (patch) => onUpdate?.({ ...item, ...patch });
 
-
-
-  if (item.kind === 'localVideo') return <div className="puck-grouped-video" data-caption-position={mediaCaption(item) ? mediaCaption(item).position : undefined}>
-    <CaptionText value={mediaCaption(item)} position="top" />
-    <div className="puck-grouped-link-editor">
-      <div className="puck-grouped-video-frame puck-canvas-action-host">
-        {item.src ? <video controls={!isMobile} preload="metadata" src={`/${item.src}`} /> : <span>尚未添加视频</span>}
-        {isMobile ? (mobileBar && <div className="puck-canvas-action-rail">{mobileBar}</div>) : <CanvasActionRail>{settingsAction}
-          <button className="puck-image-action cover-image-action" type="button" disabled={uploading} aria-label={item.src ? '更换视频' : '上传视频'} title={item.src ? '更换视频' : '上传视频'} onClick={(event) => { event.stopPropagation(); fileRef.current?.click(); }}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3 4 7l4 4M4 7h16m-4 14 4-4-4-4m4 4H4" /></svg>
-          </button>
-          <MediaCaptionAction caption={item.caption} captionSettings={item.captionSettings} onChange={(patch) => update(captionPatch(patch, item))} />
-          <button className="puck-image-action cover-image-action" type="button" aria-label="删除视频" title="删除视频" onClick={(event) => { event.stopPropagation(); onDelete(); }}>
-            <AdminActionIcon name="delete" />
-          </button>
-        </CanvasActionRail>}
+  if (item.kind === 'localVideo') {
+    const captionValue = mediaCaption(item, canvasLocale);
+    return <div className="puck-grouped-video" data-caption-position={captionValue ? captionValue.position : undefined}>
+      <CaptionText value={captionValue} position="top" />
+      <div className="puck-grouped-link-editor">
+        <div className="puck-grouped-video-frame puck-canvas-action-host">
+          {item.src ? <video controls={!isMobile} preload="metadata" src={`/${item.src}`} /> : <span>尚未添加视频</span>}
+          {isMobile ? (mobileBar && <div className="puck-canvas-action-rail">{mobileBar}</div>) : <CanvasActionRail>{settingsAction}
+            <button className="puck-image-action cover-image-action" type="button" disabled={uploading} aria-label={item.src ? '更换视频' : '上传视频'} title={item.src ? '更换视频' : '上传视频'} onClick={(event) => { event.stopPropagation(); fileRef.current?.click(); }}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3 4 7l4 4M4 7h16m-4 14 4-4-4-4m4 4H4" /></svg>
+            </button>
+            <MediaCaptionAction caption={item.caption} captionEn={item.captionEn} captionSettings={item.captionSettings} onChange={(patch) => update(captionPatch(patch, item, canvasLocale))} />
+            <button className="puck-image-action cover-image-action" type="button" aria-label="删除视频" title="删除视频" onClick={(event) => { event.stopPropagation(); onDelete(); }}>
+              <AdminActionIcon name="delete" />
+            </button>
+          </CanvasActionRail>}
+        </div>
+        <input ref={fileRef} className="puck-visually-hidden-file" type="file" accept="video/mp4,video/quicktime,video/x-m4v,video/webm,video/ogg,.mp4,.mov,.m4v,.webm,.ogv" onChange={async (event) => { const file = event.target.files?.[0]; if (!file) return; setUploading(true); try { const src = await uploadVideo?.(file); if (src) update({ src }); } finally { setUploading(false); event.target.value = ''; } }} />
       </div>
-      <input ref={fileRef} className="puck-visually-hidden-file" type="file" accept="video/mp4,video/quicktime,video/x-m4v,video/webm,video/ogg,.mp4,.mov,.m4v,.webm,.ogv" onChange={async (event) => { const file = event.target.files?.[0]; if (!file) return; setUploading(true); try { const src = await uploadVideo?.(file); if (src) update({ src }); } finally { setUploading(false); event.target.value = ''; } }} />
-    </div>
-    <CaptionText value={mediaCaption(item)} position="bottom" />
-  </div>;
+      <CaptionText value={captionValue} position="bottom" />
+    </div>;
+  }
   if (item.kind === 'videoEmbed') {
     const source = videoEmbedSource(item.url || '');
-    return <div className="puck-grouped-video" data-caption-position={mediaCaption(item) ? mediaCaption(item).position : undefined}>
-    <CaptionText value={mediaCaption(item)} position="top" />
+    const captionValue = mediaCaption(item, canvasLocale);
+    return <div className="puck-grouped-video" data-caption-position={captionValue ? captionValue.position : undefined}>
+    <CaptionText value={captionValue} position="top" />
     <div className="puck-grouped-video-frame puck-online-video-frame puck-canvas-action-host">
-      {source ? <iframe src={source} title={item.caption || '作品视频'} loading="lazy" tabIndex={-1} aria-hidden="true" /> : <span>{item.url ? '链接无法识别' : '粘贴 YouTube 或 Bilibili 链接'}</span>}
+      {source ? <iframe src={source} title={captionValue?.text || '作品视频'} loading="lazy" tabIndex={-1} aria-hidden="true" /> : <span>{item.url ? '链接无法识别' : '粘贴 YouTube 或 Bilibili 链接'}</span>}
       {!isMobile && <CanvasActionRail>
         <CanvasPopoverAction label="编辑在线视频" icon="edit" fields={<label className="canvas-field"><span>视频链接</span><input type="url" value={item.url || ''} onChange={(event) => update({ url: event.target.value })} /></label>} />
-        <MediaCaptionAction caption={item.caption} captionSettings={item.captionSettings} onChange={(patch) => update(captionPatch(patch, item))} />
+        <MediaCaptionAction caption={item.caption} captionEn={item.captionEn} captionSettings={item.captionSettings} onChange={(patch) => update(captionPatch(patch, item, canvasLocale))} />
       </CanvasActionRail>}
     </div>
-    <CaptionText value={mediaCaption(item)} position="bottom" />
+    <CaptionText value={captionValue} position="bottom" />
     </div>;
   }
   if (item.kind === 'wideMedia') return <div className="puck-grouped-link-editor puck-grouped-wide-media-editor">
@@ -1463,14 +1576,14 @@ function GroupedOtherContent({ item = {}, settingsAction, mobileBar, onUpdate, o
   return <div className="puck-grouped-text-editor">无法编辑的内容类型</div>;
 }
 
-function PuckLocalVideoEditor({ id, src, caption, captionSettings, mobile, uploadVideo }) {
+function PuckLocalVideoEditor({ id, src, caption, captionEn, captionSettings, mobile, uploadVideo }) {
   const viewport = useContext(CanvasViewportContext);
   const { dispatch, getSelectorForId } = usePuck();
   const isMobile = viewport === 'mobile';
-  return <GroupedOtherContent item={{ kind: 'localVideo', src, caption, captionSettings }} uploadVideo={uploadVideo} settingsAction={<DisplayWidthAction id={id} />} mobileBar={isMobile ? <MobileOverrideBar label="本地视频" mobile={mobile} supportsWidth onChangeMobile={(nextMobile) => dispatch({ type: 'setData', data: (prev) => updateBlockProps(prev, id, (props) => ({ ...props, mobile: nextMobile })) })} /> : null}
-    onUpdate={({ src: nextSrc, caption: nextCaption, captionSettings: nextCaptionSettings }) => dispatch({
+  return <GroupedOtherContent item={{ kind: 'localVideo', src, caption, captionEn, captionSettings }} uploadVideo={uploadVideo} settingsAction={<DisplayWidthAction id={id} />} mobileBar={isMobile ? <MobileOverrideBar label="本地视频" mobile={mobile} supportsWidth onChangeMobile={(nextMobile) => dispatch({ type: 'setData', data: (prev) => updateBlockProps(prev, id, (props) => ({ ...props, mobile: nextMobile })) })} /> : null}
+    onUpdate={({ src: nextSrc, caption: nextCaption, captionEn: nextCaptionEn, captionSettings: nextCaptionSettings }) => dispatch({
       type: 'setData', data: (previous) => updateBlockProps(previous, id,
-        (props) => ({ ...props, src: nextSrc, caption: nextCaption, captionSettings: nextCaptionSettings })),
+        (props) => ({ ...props, src: nextSrc, caption: nextCaption, captionEn: nextCaptionEn, captionSettings: nextCaptionSettings })),
     })}
     onDelete={() => {
       const selector = getSelectorForId(id);
@@ -1478,8 +1591,9 @@ function PuckLocalVideoEditor({ id, src, caption, captionSettings, mobile, uploa
     }} />;
 }
 
-function PuckVideoEmbedEditor({ id, url, caption, captionSettings, mobile }) {
+function PuckVideoEmbedEditor({ id, url, caption, captionEn, captionSettings, mobile }) {
   const viewport = useContext(CanvasViewportContext);
+  const canvasLocale = useContext(CanvasLocaleContext);
   const isMobile = viewport === 'mobile';
   const { dispatch, getSelectorForId } = usePuck();
   const update = (patch) => dispatch({ type: 'setData', data: (previous) => updateBlockProps(previous, id, (props) => ({ ...props, ...patch })) });
@@ -1487,15 +1601,15 @@ function PuckVideoEmbedEditor({ id, url, caption, captionSettings, mobile }) {
     const selector = getSelectorForId(id);
     if (selector) dispatch({ type: 'remove', ...selector });
   };
-  const captionValue = mediaCaption({ caption, captionSettings });
+  const captionValue = mediaCaption({ caption, captionEn, captionSettings }, canvasLocale);
   const source = videoEmbedSource(url || '');
   return <MediaPlacementDrop id={id}><figure data-caption-position={captionValue ? captionValue.position : undefined} className="detail-video puck-online-video-editor puck-canvas-action-host">
-    <CaptionText value={mediaCaption({ caption, captionSettings })} position="top" />
-    <div className="puck-video-embed-preview">{source ? <iframe src={source} title={caption || '作品视频'} loading="lazy" tabIndex={-1} aria-hidden="true" /> : <span>{url ? '链接无法识别' : '粘贴 YouTube 或 Bilibili 链接'}</span>}</div>
+    <CaptionText value={captionValue} position="top" />
+    <div className="puck-video-embed-preview">{source ? <iframe src={source} title={captionValue?.text || '作品视频'} loading="lazy" tabIndex={-1} aria-hidden="true" /> : <span>{url ? '链接无法识别' : '粘贴 YouTube 或 Bilibili 链接'}</span>}</div>
     <CaptionText value={captionValue} position="bottom" />
     {isMobile ? <div className="puck-canvas-action-rail"><MobileOverrideBar label="在线视频" mobile={mobile} supportsWidth onChangeMobile={(nextMobile) => update({ mobile: nextMobile })} /></div> : <CanvasActionRail>
       <DisplayWidthAction id={id} />
-      <MediaCaptionAction caption={caption} captionSettings={captionSettings} onChange={(patch) => update(captionPatch(patch, { caption, captionSettings }))} />
+      <MediaCaptionAction caption={caption} captionEn={captionEn} captionSettings={captionSettings} onChange={(patch) => update(captionPatch(patch, { caption, captionEn, captionSettings }, canvasLocale))} />
       <CanvasPopoverAction label="编辑在线视频" icon="edit" fields={<label className="canvas-field"><span>视频链接</span><input type="url" value={url || ''} onChange={(event) => update({ url: event.target.value })} /></label>} />
       <DeleteCanvasAction onDelete={remove} />
     </CanvasActionRail>}
@@ -1861,7 +1975,9 @@ function PhotographyLightboxToggle() {
 
 function WorkHeadingFields({ urlSlug, research = false, photography = false }) {
   const { appState, dispatch } = usePuck();
-  const { title, type, articleLanguage = 'ja', photographyIntroWidth = 45, template } = appState.data.root?.props || {};
+  const canvasLocale = useContext(CanvasLocaleContext);
+  const { title, titleEn, type, typeEn, articleLanguage = 'ja', photographyIntroWidth = 45, template } = appState.data.root?.props || {};
+  const isEn = canvasLocale === 'en';
   const photographyIntroActive = photography && template === 'photographyGallery';
   const [widthDraft, setWidthDraft] = useState(String(photographyIntroWidth));
   useEffect(() => setWidthDraft(String(photographyIntroWidth)), [photographyIntroWidth]);
@@ -1873,8 +1989,8 @@ function WorkHeadingFields({ urlSlug, research = false, photography = false }) {
   };
 
   return <div className="puck-work-heading-fields">
-    <label><span>Name</span><input name="title" value={title || ''} onChange={(event) => update('title', event.target.value)} /></label>
-    <label><span>Type</span><input name="type" value={type || ''} onChange={(event) => update('type', event.target.value)} /></label>
+    <label><span>{isEn ? 'Name (EN)' : 'Name'}</span><input name={isEn ? 'titleEn' : 'title'} value={(isEn ? titleEn : title) || ''} placeholder={isEn ? (title || '') : undefined} onChange={(event) => update(isEn ? 'titleEn' : 'title', event.target.value)} /></label>
+    <label><span>{isEn ? 'Type (EN)' : 'Type'}</span><input name={isEn ? 'typeEn' : 'type'} value={(isEn ? typeEn : type) || ''} placeholder={isEn ? (type || '') : undefined} onChange={(event) => update(isEn ? 'typeEn' : 'type', event.target.value)} /></label>
     <label><span>Slug</span><input key={urlSlug} data-work-url-slug defaultValue={urlSlug} required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" title="使用小写英文、数字和连字符" /></label>
     {photographyIntroActive && <label><span>UP/vw</span><input name="photographyIntroWidth" type="number" min="10" max="100" step="1" value={widthDraft} onChange={(event) => setWidthDraft(event.target.value)} onBlur={() => {
       const parsed = Number(widthDraft);
@@ -1900,22 +2016,31 @@ function DeleteCanvasAction({ onDelete, label = '删除组件' }) {
   }}><AdminActionIcon name="delete" /></button>;
 }
 
-function SourceCardPreview({ linkText, href, paragraphStyle, externalLinkStyle, className = '' }) {
+function SourceCardPreview({ linkText, linkTextEn, href, paragraphStyle, externalLinkStyle, className = '' }) {
+  const canvasLocale = useContext(CanvasLocaleContext);
+  const { appState } = usePuck();
+  const articleLanguage = appState.data.root?.props?.articleLanguage || '';
+  const effectiveCardLocale = articleLanguage === 'zh' ? 'ja' : canvasLocale;
+  const copy = uiCopy(effectiveCardLocale);
   const link = useRef(null);
   const safeHref = validExternalUrl(href);
-  const displayText = sourceCardDisplayText(linkText, safeHref);
+  const effectiveLinkText = effectiveCardLocale === 'en' && linkTextEn?.trim() ? linkTextEn : linkText;
+  const displayText = sourceCardDisplayText(effectiveLinkText, safeHref);
+  const pStyle = effectiveCardLocale === 'en' && paragraphStyle?.textAlign === 'justify' ? { ...paragraphStyle, textAlign: 'left' } : paragraphStyle;
   useEffect(() => link.current ? registerOverlayPortal(link.current, { disableDrag: true }) : undefined, [safeHref]);
   return <div className={`source-media-card ${className}`} style={{ aspectRatio: `${sourceCardAspect}` }}>
-    <p className="detail-copy text-style-paragraph source-card-disclaimer" style={paragraphStyle}>{sourceCardText}</p>
+    <p className="detail-copy text-style-paragraph source-card-disclaimer" style={pStyle}>{copy.sourceCardText}</p>
     {displayText && <p className="detail-copy text-style-externalLink source-card-link-line" style={externalLinkStyle}>
-      <span className="source-card-link-prompt">{sourceCardLinkPrompt}</span>{' '}{displayText && (safeHref
+      <span className="source-card-link-prompt">{copy.sourceCardLinkPrompt}</span>{' '}{displayText && (safeHref
         ? <a ref={link} className="puck-preview-link" href={safeHref} target="_blank" rel="noopener noreferrer" onClick={(event) => event.stopPropagation()}>{displayText}</a>
         : <span>{displayText}</span>)}
     </p>}
   </div>;
 }
 
-function SourceCardFields({ linkText, href = '', onApply, onClose }) {
+function SourceCardFields({ linkText, linkTextEn = '', href = '', onApply, onClose }) {
+  const canvasLocale = useContext(CanvasLocaleContext);
+  const isEn = canvasLocale === 'en';
   const [error, setError] = useState('');
   return <form className="puck-free-media-form" onSubmit={(event) => {
     event.preventDefault();
@@ -1923,30 +2048,34 @@ function SourceCardFields({ linkText, href = '', onApply, onClose }) {
     const rawHref = form.elements.cardHref.value.trim();
     const safeHref = validExternalUrl(rawHref);
     if (rawHref && !safeHref) { setError('请输入有效的 HTTPS 外链。'); return; }
-    onApply({ text: sourceCardText, linkText: form.elements.cardLinkText.value, href: safeHref });
+    const nextText = form.elements.cardLinkText.value;
+    onApply(isEn
+      ? { text: sourceCardText, linkTextEn: nextText, href: safeHref }
+      : { text: sourceCardText, linkText: nextText, href: safeHref });
     onClose?.();
   }}>
-    <label className="canvas-field"><span>出典链接显示文字</span><input name="cardLinkText" type="text" defaultValue={sourceCardDisplayText(linkText, href)} placeholder="MUJI壁挂式CD机-深泽直人" required /></label>
+    <label className="canvas-field"><span>{isEn ? '出典链接显示文字 (EN)' : '出典链接显示文字'}</span><input name="cardLinkText" type="text" defaultValue={isEn ? linkTextEn : sourceCardDisplayText(linkText, href)} placeholder={isEn ? (sourceCardDisplayText(linkText, href) || 'Source title') : 'MUJI壁挂式CD机-深泽直人'} required={!isEn} /></label>
     <label className="canvas-field"><span>站外链接（HTTPS）</span><input name="cardHref" type="url" defaultValue={href} placeholder="https://" /></label>
     {error && <small role="alert">{error}</small>}
     <button type="submit" className="button button-dark admin-icon-button" aria-label="保存" title="保存"><AdminActionIcon name="save" /></button>
   </form>;
 }
 
-function PuckSourceCard({ id, text, linkText, href, caption, captionSettings, mobile, paragraphStyle, externalLinkStyle }) {
+function PuckSourceCard({ id, text, linkText, linkTextEn, href, caption, captionEn, captionSettings, mobile, paragraphStyle, externalLinkStyle }) {
   const viewport = useContext(CanvasViewportContext);
+  const canvasLocale = useContext(CanvasLocaleContext);
   const isMobile = viewport === 'mobile';
   const { dispatch, getSelectorForId } = usePuck();
   const update = (patch) => dispatch({ type: 'setData', data: (previous) => updateBlockProps(previous, id, (props) => ({ ...props, ...patch })) });
-  const captionValue = mediaCaption({ caption, captionSettings });
+  const captionValue = mediaCaption({ caption, captionEn, captionSettings }, canvasLocale);
   return <div className="puck-canvas-action-host puck-source-card-editor" data-caption-position={captionValue ? captionValue.position : undefined}>
     <CaptionText value={captionValue} position="top" />
-    <SourceCardPreview text={text} linkText={linkText} href={href} paragraphStyle={paragraphStyle} externalLinkStyle={externalLinkStyle} />
+    <SourceCardPreview text={text} linkText={linkText} linkTextEn={linkTextEn} href={href} paragraphStyle={paragraphStyle} externalLinkStyle={externalLinkStyle} />
     <CaptionText value={captionValue} position="bottom" />
     {isMobile ? <div className="puck-canvas-action-rail"><MobileOverrideBar label="出处卡片" mobile={mobile} supportsWidth onChangeMobile={(nextMobile) => update({ mobile: nextMobile })} /></div> : <CanvasActionRail>
       <DisplayWidthAction id={id} />
-      <MediaCaptionAction caption={caption} captionSettings={captionSettings} onChange={(patch) => update(captionPatch(patch, { caption, captionSettings }))} />
-      <CanvasPopoverAction label="设置免责声明链接" icon="link" fields={(close) => <SourceCardFields text={text} linkText={linkText} href={href} onApply={update} onClose={close} />} />
+      <MediaCaptionAction caption={caption} captionEn={captionEn} captionSettings={captionSettings} onChange={(patch) => update(captionPatch(patch, { caption, captionEn, captionSettings }, canvasLocale))} />
+      <CanvasPopoverAction label="设置免责声明链接" icon="link" fields={(close) => <SourceCardFields text={text} linkText={linkText} linkTextEn={linkTextEn} href={href} onApply={update} onClose={close} />} />
       <DeleteCanvasAction onDelete={() => {
         const selector = getSelectorForId(id);
         if (selector) dispatch({ type: 'remove', ...selector });
@@ -1957,6 +2086,7 @@ function PuckSourceCard({ id, text, linkText, href, caption, captionSettings, mo
 
 function PuckFreeSizeGroup({ id, items = [], mode: initialMode = 'work', height = 320, overflowRight = false, mobile, uploadImage, uploadVideo, paragraphStyle, externalLinkStyle }) {
   const viewportMode = useContext(CanvasViewportContext);
+  const canvasLocale = useContext(CanvasLocaleContext);
   const isMobile = viewportMode === 'mobile';
   const effectiveOverflowRight = !isMobile && overflowRight;
   const mobileLayout = normalizeMobileOverride(mobile)?.layout;
@@ -2097,12 +2227,12 @@ function PuckFreeSizeGroup({ id, items = [], mode: initialMode = 'work', height 
       <GroupOrderAction lists={[{ items: ensureIds, move }]} />
       {selectedItem ? <React.Fragment key={selectedItem.id}>
         {selectedItem.kind === 'image' && selectedItem.image?.src && <CanvasPopoverAction label="图片悬停效果" icon="zoomIn" fields={<ImageHoverSettings value={selectedItem.image.hoverZoom} onChange={(hoverZoom) => updateItems((current) => current.map((item, index) => itemId(item, index) === selectedItem.id ? { ...item, image: { ...item.image, hoverZoom } } : item))} getFrame={() => [...(groupRef.current?.querySelectorAll('.puck-free-size-item') || [])].find((element) => element.dataset.itemId === selectedItem.id)} />} />}
-        {selectedItem.kind === 'image' && <MediaCaptionAction caption={selectedItem.image?.caption} captionSettings={selectedItem.image?.captionSettings} onChange={(patch) => updateItems((current) => current.map((item, index) => itemId(item, index) === selectedItem.id ? { ...item, image: { ...item.image, ...captionPatch(patch, item.image) } } : item))} />}
+        {selectedItem.kind === 'image' && <MediaCaptionAction caption={selectedItem.image?.caption} captionEn={selectedItem.image?.captionEn} captionSettings={selectedItem.image?.captionSettings} onChange={(patch) => updateItems((current) => current.map((item, index) => itemId(item, index) === selectedItem.id ? { ...item, image: { ...item.image, ...captionPatch(patch, item.image, canvasLocale) } } : item))} />}
         {selectedItem.kind === 'image' && <ImageLinkAction linkLabel={selectedItem.image?.linkLabel} onChange={(patch) => updateItems((current) => current.map((item, index) => itemId(item, index) === selectedItem.id ? { ...item, image: { ...item.image, ...patch } } : item))} />}
-        {selectedItem.kind !== 'image' && selectedItem.kind !== 'component' && <MediaCaptionAction caption={selectedItem.caption} captionSettings={selectedItem.captionSettings} onChange={(patch) => updateItems((current) => current.map((item, index) => itemId(item, index) === selectedItem.id ? { ...item, ...captionPatch(patch, item) } : item))} />}
+        {selectedItem.kind !== 'image' && selectedItem.kind !== 'component' && <MediaCaptionAction caption={selectedItem.caption} captionEn={selectedItem.captionEn} captionSettings={selectedItem.captionSettings} onChange={(patch) => updateItems((current) => current.map((item, index) => itemId(item, index) === selectedItem.id ? { ...item, ...captionPatch(patch, item, canvasLocale) } : item))} />}
         {selectedItem.kind === 'videoEmbed' && <CanvasPopoverAction label="编辑在线视频" icon="edit" fields={<label className="canvas-field"><span>视频链接</span><input type="url" value={selectedItem.url || ''} onChange={(event) => updateItems((current) => current.map((item, index) => itemId(item, index) === selectedItem.id ? { ...item, url: event.target.value } : item))} /></label>} />}
         {selectedItem.kind === 'sourceCard' && <CanvasPopoverAction label="设置免责声明" icon="settings" fields={(close) =>
-          <SourceCardFields text={selectedItem.text} linkText={selectedItem.linkText} href={selectedItem.href} onApply={(patch) => updateItems((current) =>
+          <SourceCardFields text={selectedItem.text} linkText={selectedItem.linkText} linkTextEn={selectedItem.linkTextEn} href={selectedItem.href} onApply={(patch) => updateItems((current) =>
             current.map((item, index) => itemId(item, index) === selectedItem.id ? { ...item, ...patch } : item))} onClose={close} />
         } />}
         {['image', 'imageCarousel', 'localVideo'].includes(selectedItem.kind) &&
@@ -2145,7 +2275,7 @@ function PuckFreeSizeGroup({ id, items = [], mode: initialMode = 'work', height 
         if (isMobile && item.mobile?.hidden) {
           return <MobileHiddenPlaceholder key={item.id} label={`组内项 ${index + 1}`} onRestore={() => updateItems((current) => current.map((entry, idx) => itemId(entry, idx) === item.id ? { ...entry, mobile: normalizeMobileOverride({ ...(entry.mobile || {}), hidden: undefined }) } : entry))} />;
         }
-        const itemCaption = item.kind === 'component' ? null : mediaCaption(item.kind === 'image' ? item.image : item);
+        const itemCaption = item.kind === 'component' ? null : mediaCaption(item.kind === 'image' ? item.image : item, canvasLocale);
         return <div className={`puck-free-size-item puck-canvas-action-host${item.kind === 'component' ? ' has-component' : ''}`} data-item-id={item.id} data-free-size-selected={selectedItem?.id === item.id || undefined} data-has-caption={itemCaption ? '' : undefined} data-caption-position={itemCaption ? itemCaption.position : undefined} key={item.id}>
         {isMobile && editingChildren && <div className="puck-canvas-action-rail"><MobileOverrideBar label={`组内项 ${index + 1}`} mobile={item.mobile} onChangeMobile={(nextMobile) => updateItems((current) => current.map((entry, idx) => itemId(entry, idx) === item.id ? { ...entry, mobile: nextMobile } : entry))} /></div>}
         <CaptionText value={itemCaption} position="top" />
@@ -2154,7 +2284,7 @@ function PuckFreeSizeGroup({ id, items = [], mode: initialMode = 'work', height 
             <DropZone zone={freeSizeItemZone(item.id)} disallow={placementTypes} minEmptyHeight={30} />
           </div>
           : item.kind === 'sourceCard'
-          ? <SourceCardPreview text={item.text} linkText={item.linkText} href={editingChildren ? item.href : undefined} paragraphStyle={paragraphStyle} externalLinkStyle={externalLinkStyle} />
+          ? <SourceCardPreview text={item.text} linkText={item.linkText} linkTextEn={item.linkTextEn} href={editingChildren ? item.href : undefined} paragraphStyle={paragraphStyle} externalLinkStyle={externalLinkStyle} />
           : item.kind === 'image' ? (item.image?.src ? <img src={`/${item.image.src.replace(/^\/+/, '')}`} alt={item.image.alt || ''} />
             : <div className="puck-free-size-placeholder puck-free-size-image-slot">{!isMobile && <CanvasActionRail><button type="button" className="button" aria-label="选择本地图片" disabled={uploading} onClick={(event) => pickMedia(event, item)}>选择本地图片</button></CanvasActionRail>}</div>)
           : item.kind === 'imageCarousel' ? (item.images?.[0]?.src ? <img src={`/${item.images[0].src.replace(/^\/+/, '')}`} alt={item.images[0].alt || ''} /> : <div className="puck-free-size-placeholder">图片轮播</div>)
@@ -2307,25 +2437,32 @@ function CanvasPopoverAction({ label, icon, fields, wide = false, feedbackText }
 
 // One caption editor for every media component. The same fields, order and
 // defaults must be used everywhere; only the storage location differs.
-function captionPatch(patch, current = {}) {
+function captionPatch(patch, current = {}, locale = 'ja') {
   const caption = patch.caption !== undefined ? patch.caption : current.caption || '';
+  const captionEn = patch.captionEn !== undefined ? patch.captionEn : current.captionEn || '';
   const captionSettings = mediaCaptionSettings(patch.captionSettings !== undefined ? patch.captionSettings : current.captionSettings);
-  return { caption, captionSettings };
+  return {
+    caption,
+    ...(captionEn ? { captionEn } : { captionEn: '' }),
+    captionSettings,
+  };
 }
 
-function MediaCaptionFields({ caption = '', captionSettings, onApply, onClose }) {
+function MediaCaptionFields({ caption = '', captionEn = '', captionSettings, onApply, onClose }) {
+  const canvasLocale = useContext(CanvasLocaleContext);
+  const isEn = canvasLocale === 'en';
   const settings = mediaCaptionSettings(captionSettings);
-  const [draft, setDraft] = useState(() => ({ caption, position: settings.position, gap: settings.gap }));
+  const [draft, setDraft] = useState(() => ({ caption: isEn ? captionEn : caption, position: settings.position, gap: settings.gap }));
   const setValue = (patch) => setDraft((current) => ({ ...current, ...patch }));
   const gap = Number(draft.gap);
   const gapValid = draft.gap !== '' && Number.isFinite(gap) && gap >= mediaCaptionMinGap && gap <= mediaCaptionMaxGap;
   return <form className="puck-media-text-fields" onSubmit={(event) => {
     event.preventDefault();
     if (!gapValid) return;
-    onApply(captionPatch({ caption: draft.caption, captionSettings: { position: draft.position, gap } }, { caption, captionSettings }));
+    onApply(captionPatch(isEn ? { captionEn: draft.caption, captionSettings: { position: draft.position, gap } } : { caption: draft.caption, captionSettings: { position: draft.position, gap } }, { caption, captionEn, captionSettings }, canvasLocale));
     onClose?.();
   }}>
-    <label className="canvas-field"><span>说明文字</span><textarea aria-label="说明文字" value={draft.caption} placeholder="留空则不显示说明" onChange={(event) => setValue({ caption: event.target.value })} /></label>
+    <label className="canvas-field"><span>{isEn ? '说明文字 (EN)' : '说明文字'}</span><textarea aria-label={isEn ? '英文说明文字' : '说明文字'} value={draft.caption} placeholder={isEn ? (caption || '留空则回退日文说明') : '留空则不显示说明'} onChange={(event) => setValue({ caption: event.target.value })} /></label>
     <label className="canvas-field"><span>显示位置</span><select aria-label="说明显示位置" value={draft.position} onChange={(event) => setValue({ position: event.target.value })}><option value="bottom">媒体下方</option><option value="top">媒体上方</option></select></label>
     <label className="canvas-field"><span>与媒体的间距（px）</span><input type="number" min={mediaCaptionMinGap} max={mediaCaptionMaxGap} step="1" aria-label="说明与媒体的间距" aria-invalid={!gapValid} value={draft.gap} onChange={(event) => setValue({ gap: event.target.value })} /></label>
     <div className="puck-media-text-footer">
@@ -2337,19 +2474,21 @@ function MediaCaptionFields({ caption = '', captionSettings, onApply, onClose })
   </form>;
 }
 
-function MediaCaptionAction({ caption, captionSettings, onChange }) {
-  return <CanvasPopoverAction label="文字说明" icon="caption" wide fields={(close) => <MediaCaptionFields caption={caption} captionSettings={captionSettings} onApply={onChange} onClose={close} />} />;
+function MediaCaptionAction({ caption, captionEn, captionSettings, onChange }) {
+  return <CanvasPopoverAction label="文字说明" icon="caption" wide fields={(close) => <MediaCaptionFields caption={caption} captionEn={captionEn} captionSettings={captionSettings} onApply={onChange} onClose={close} />} />;
 }
 
-function PhotographyDescriptionFields({ description = '', onApply, onClose }) {
-  const [draft, setDraft] = useState(description);
+function PhotographyDescriptionFields({ description = '', descriptionEn = '', onApply, onClose }) {
+  const canvasLocale = useContext(CanvasLocaleContext);
+  const isEn = canvasLocale === 'en';
+  const [draft, setDraft] = useState(isEn ? descriptionEn : description);
   return <form className="puck-media-text-fields" onSubmit={(event) => {
     event.preventDefault();
-    onApply(draft);
+    onApply(isEn ? { photographyDescriptionEn: draft } : { photographyDescription: draft });
     onClose?.();
   }}>
-    <label className="canvas-field"><span>摄影说明</span><textarea aria-label="摄影说明" value={draft} placeholder="仅在放大查看时显示" onChange={(event) => setDraft(event.target.value)} /></label>
-    <div className="puck-media-text-footer"><small>留空则不显示说明</small><button type="submit" className="button button-dark admin-icon-button" aria-label="保存" title="保存"><AdminActionIcon name="save" /></button></div>
+    <label className="canvas-field"><span>{isEn ? '摄影说明 (EN)' : '摄影说明'}</span><textarea aria-label={isEn ? '英文摄影说明' : '摄影说明'} value={draft} placeholder={isEn ? (description || '仅在放大查看时显示') : '仅在放大查看时显示'} onChange={(event) => setDraft(event.target.value)} /></label>
+    <div className="puck-media-text-footer"><small>{isEn ? '留空则回退日文说明' : '留空则不显示说明'}</small><button type="submit" className="button button-dark admin-icon-button" aria-label="保存" title="保存"><AdminActionIcon name="save" /></button></div>
   </form>;
 }
 
@@ -2357,28 +2496,37 @@ const CaptionStyleContext = createContext({});
 
 function CaptionText({ value, position }) {
   const preset = useContext(CaptionStyleContext);
+  const canvasLocale = useContext(CanvasLocaleContext);
   const { appState } = usePuck();
-  const noteStyle = mediaCaptionStyle(preset, appState.data.root?.props?.articleLanguage);
+  const articleLanguage = appState.data.root?.props?.articleLanguage;
+  const noteStyle = mediaCaptionStyle(preset, articleLanguage === 'zh' ? 'zh' : (canvasLocale === 'en' ? 'en' : (articleLanguage || '')));
   if (!value || value.position !== position) return null;
-  return <p className="media-caption detail-copy text-style-note" style={{ ...noteStyle, ...(position === 'top' ? { marginBottom: value.gap } : { marginTop: value.gap }) }}>{value.text}</p>;
+  return <p className="media-caption detail-copy text-style-note" data-locale-fallback={value.fallback ? 'true' : undefined} style={{ ...noteStyle, ...(position === 'top' ? { marginBottom: value.gap } : { marginTop: value.gap }) }}>{value.text}</p>;
 }
 
 function ImageLinkFields({ linkLabel, onApply, onClose }) {
+  const canvasLocale = useContext(CanvasLocaleContext);
+  const isEn = canvasLocale === 'en';
   const [error, setError] = useState('');
-  const value = imageLinkLabel({ linkLabel }) || { text: '', href: '', newTab: true };
+  const existing = linkLabel && typeof linkLabel === 'object' ? linkLabel : null;
+  const value = imageLinkLabel({ linkLabel }) || { text: '', textEn: '', href: '', newTab: true };
   return <form className="puck-media-text-fields" onSubmit={(event) => {
     event.preventDefault();
     const form = event.currentTarget;
-    const text = form.elements.linkText.value.trim();
+    const nextText = form.elements.linkText.value.trim();
     const rawHref = form.elements.linkHref.value.trim();
     const href = validExternalUrl(rawHref);
-    if (!text && !rawHref) { onApply({ linkLabel: undefined }); onClose?.(); return; }
-    if (!text) { setError('请填写链接文字。'); return; }
+    if (!nextText && !rawHref && (!isEn || !value.text)) { onApply({ linkLabel: undefined }); onClose?.(); return; }
+    if (!isEn && !nextText) { setError('请填写链接文字。'); return; }
+    if (isEn && !nextText && !value.text) { setError('请填写链接文字。'); return; }
     if (!href) { setError('请输入有效的 HTTPS 外链。'); return; }
-    onApply({ linkLabel: { text, href, newTab: form.elements.linkNewTab.value !== 'false' } });
+    const nextLabel = isEn
+      ? { text: existing?.text || nextText, ...(nextText ? { textEn: nextText } : {}), href, newTab: form.elements.linkNewTab.value !== 'false' }
+      : { text: nextText, ...(existing?.textEn ? { textEn: existing.textEn } : {}), href, newTab: form.elements.linkNewTab.value !== 'false' };
+    onApply({ linkLabel: nextLabel });
     onClose?.();
   }}>
-    <label className="canvas-field"><span>链接文字</span><input name="linkText" defaultValue={value.text} placeholder="显示在图片右下角" /></label>
+    <label className="canvas-field"><span>{isEn ? '链接文字 (EN)' : '链接文字'}</span><input name="linkText" defaultValue={isEn ? (existing?.textEn || '') : value.text} placeholder={isEn ? (value.text || 'Shown at bottom-right of image') : '显示在图片右下角'} /></label>
     <label className="canvas-field"><span>链接地址（HTTPS）</span><input name="linkHref" type="url" defaultValue={value.href} placeholder="https://" /></label>
     <label className="canvas-field"><span>打开方式</span><select name="linkNewTab" defaultValue={String(value.newTab)}><option value="true">新标签打开</option><option value="false">当前标签打开</option></select></label>
     {error && <small className="puck-media-text-error" role="alert">{error}</small>}
@@ -2394,11 +2542,14 @@ const ExternalLinkStyleContext = createContext({});
 
 function ImageLinkPreview({ linkLabel }) {
   const preset = useContext(ExternalLinkStyleContext);
-  const label = imageLinkLabel({ linkLabel });
-  return label ? <span className="image-link-label" style={mediaCaptionStyle(preset)} aria-hidden="true">{label.text}</span> : null;
+  const canvasLocale = useContext(CanvasLocaleContext);
+  const label = imageLinkLabel({ linkLabel }, canvasLocale);
+  return label ? <span className="image-link-label" style={mediaCaptionStyle(preset, canvasLocale === 'en' ? 'en' : '')} aria-hidden="true">{label.text}</span> : null;
 }
 
 function WorkLinkBlock({ historyField, item, categories, style, onChange, render }) {
+  const canvasLocale = useContext(CanvasLocaleContext);
+  const isEn = canvasLocale === 'en';
   const internal = item.kind === 'internalLink';
   const category = categories.find((entry) => entry.slug === item.category);
   const pages = { '@home': '/', '@about': '/about/', '@contact': '/contact/' };
@@ -2406,11 +2557,14 @@ function WorkLinkBlock({ historyField, item, categories, style, onChange, render
     ? pages[item.category] || (category ? `/works/${category.slug}/${item.workSlug ? category.kind === 'research' ? '#research-' + item.workSlug : item.workSlug + '/' : ''}` : '#')
     : item.href || '#';
   const linkHref = internal && href !== '#' ? new URL(href, window.location.origin).href : href;
-  const text = <p className={`detail-copy text-style-${item.kind}`} style={style}><a href={linkHref} draggable={false} className="puck-preview-link" onClick={(event) => { event.preventDefault(); event.stopPropagation(); }} onAuxClick={(event) => { event.preventDefault(); event.stopPropagation(); }}
+  const hasEn = typeof item.textEn === 'string' && item.textEn.trim() !== '';
+  const displayText = isEn ? (hasEn ? item.textEn : item.text) : item.text;
+  const effectiveStyle = isEn && style?.textAlign === 'justify' ? { ...style, textAlign: 'left' } : style;
+  const text = <p className={`detail-copy text-style-${item.kind}`} data-locale-fallback={isEn && !hasEn ? 'true' : undefined} style={effectiveStyle}><a href={linkHref} draggable={false} className="puck-preview-link" onClick={(event) => { event.preventDefault(); event.stopPropagation(); }} onAuxClick={(event) => { event.preventDefault(); event.stopPropagation(); }}
     target={!internal && item.newTab !== false ? '_blank' : undefined}
-    rel={!internal && item.newTab !== false ? 'noopener noreferrer' : undefined}>{item.text || '链接'} {internal ? '→' : '↗'}</a></p>;
+    rel={!internal && item.newTab !== false ? 'noopener noreferrer' : undefined}>{displayText || (isEn ? 'Link' : '链接')} {internal ? '→' : '↗'}</a></p>;
   const edit = <CanvasPopoverAction label="编辑链接" icon="edit" fields={<>
-    <label className="canvas-field"><span>显示文字</span><textarea data-history-field={`${historyField}:text`} value={item.text || ''} onChange={(event) => onChange({ text: event.target.value })} /></label>
+    <label className="canvas-field"><span>{isEn ? '显示文字 (EN)' : '显示文字'}</span><textarea data-history-field={`${historyField}:${isEn ? 'textEn' : 'text'}`} value={(isEn ? item.textEn : item.text) || ''} placeholder={isEn ? (item.text || '') : undefined} onChange={(event) => onChange(isEn ? { textEn: event.target.value } : { text: event.target.value })} /></label>
     {internal ? <>
       <label className="canvas-field"><span>页面或作品分类</span><select value={item.category || ''} onChange={(event) => onChange({ category: event.target.value, workSlug: '' })}>
         <option value="">选择页面</option><option value="@home">首页</option><option value="@about">个人介绍</option><option value="@contact">联系方式</option>
@@ -2440,7 +2594,7 @@ function createConfig(imagePaths, category = {}, isSplitDetail = false, isPhotog
   const imageSelect = { type: 'select', options: imageOptions };
   const defaultTemplate = category.slug === 'photography' ? 'photographyGallery' : ['product', 'installation', 'visual'].includes(category.slug) ? 'splitDetail' : 'articleReading';
   const sourceCardParagraphStyle = previewTextStyle(typography.paragraph, 'ja', 'paragraph');
-  const sourceCardExternalLinkStyle = { ...previewTextStyle(typography.externalLink), fontFamily: '"Noto Sans JP", "Yu Gothic", sans-serif' };
+  const sourceCardExternalLinkStyle = { ...previewTextStyle(typography.externalLink), fontFamily: '"IBM Plex Sans", "IBM Plex Sans JP", "Yu Gothic", sans-serif' };
   return {
     categories: {
       text: { title: 'Add Text', components: ['ParagraphBlock', 'SubheadingBlock', ...(category.kind === 'research' ? [] : ['SpecificationsBlock']), 'InternalLinkBlock', 'ExternalLinkBlock', 'NoteBlock'], defaultExpanded: true },
@@ -2463,25 +2617,27 @@ function createConfig(imagePaths, category = {}, isSplitDetail = false, isPhotog
           getItemSummary: (item, index) => `详情图 ${index + 1} · ${item.src?.split('/').at(-1) || '未选择图片'}`,
         } } : {}),
       },
-      defaultProps: { title: '', type: '', image: '', imageScale: 1, imagePosition: 'center', template: defaultTemplate, seoTitle: '', seoDescription: '', photographyIntroWidth: 45, photographyLightboxEnabled: false, gallery: [] },
-      render: ({ title, template = 'articleReading', gallery = [], photographyIntroWidth = 45, photographyLightboxEnabled = false, articleLanguage = 'ja', children }) => {
+      defaultProps: { title: '', titleEn: '', type: '', typeEn: '', image: '', imageScale: 1, imagePosition: 'center', template: defaultTemplate, seoTitle: '', seoTitleEn: '', seoDescription: '', seoDescriptionEn: '', photographyIntroWidth: 45, photographyLightboxEnabled: false, gallery: [] },
+      render: ({ title, titleEn, template = 'articleReading', gallery = [], photographyIntroWidth = 45, photographyLightboxEnabled = false, articleLanguage = 'ja', children }) => {
+        const canvasLocale = useContext(CanvasLocaleContext);
+        const displayTitle = canvasLocale === 'en' && titleEn?.trim() ? titleEn : title;
         const images = gallery.map((image, galleryIndex) => ({ ...image, galleryIndex })).filter((image) => image?.src);
         const imageStack = images.map((image, index) => {
-          const caption = mediaCaption(image);
+          const caption = mediaCaption(image, canvasLocale);
           const captionSettings = mediaCaptionSettings(image.captionSettings);
           return <div className="media-caption-unit" key={`${image.src}-${index}`} data-photography-gallery-item data-gallery-order={image.galleryIndex} data-caption-position={captionSettings.position} style={{ '--media-caption-gap': `${captionSettings.gap}px` }}>
             <figure className="detail-image" style={image.cropAspect ? { aspectRatio: `${image.cropAspect} / 1`, overflow: 'hidden' } : undefined}><img src={`/${image.src.replace(/^\//, '')}`} alt={image.alt || `作品详情图 ${index + 1}`} style={{ objectPosition: image.cropPosition || 'center', transform: `scale(${image.cropScale || 1})`, ...(image.cropAspect ? { height: '100%', maxHeight: 'none', objectFit: 'cover' } : {}) }} /></figure>
-            {caption && <p className="media-caption detail-copy text-style-note" style={mediaCaptionStyle(typography.note, articleLanguage)}>{caption.text}</p>}
+            {caption && <p className="media-caption detail-copy text-style-note" style={mediaCaptionStyle(typography.note, articleLanguage === 'zh' ? 'zh' : (canvasLocale === 'en' ? 'en' : articleLanguage))}>{caption.text}</p>}
           </div>;
         });
 
-        if (category.kind === 'research') return <article className="puck-research-preview" data-article-language={articleLanguage}><header><h1>{title}</h1><span aria-hidden="true">⌄</span></header>{children}</article>;
+        if (category.kind === 'research') return <article className="puck-research-preview" data-article-language={canvasLocale === 'en' && articleLanguage !== 'zh' ? 'en' : articleLanguage}><header><h1>{displayTitle}</h1><span aria-hidden="true">⌄</span></header>{children}</article>;
 
-        if (template === 'splitDetail') return <article className="detail-page template-splitDetail"><div className="split-detail-layout"><div className="split-detail-left-column"><DropZone zone="left" className="split-detail-gallery puck-split-dropzone puck-split-left-zone" minEmptyHeight={56} /></div><aside className="split-detail-info"><header className="detail-heading"><h1>{title}</h1></header><section className="puck-split-extra-content" aria-label="右侧附加内容"><DropZone zone="right" className="puck-split-dropzone puck-split-right-zone" minEmptyHeight={18} /></section></aside></div></article>;
+        if (template === 'splitDetail') return <article className="detail-page template-splitDetail"><div className="split-detail-layout"><div className="split-detail-left-column"><DropZone zone="left" className="split-detail-gallery puck-split-dropzone puck-split-left-zone" minEmptyHeight={56} /></div><aside className="split-detail-info"><header className="detail-heading"><h1>{displayTitle}</h1></header><section className="puck-split-extra-content" aria-label="右侧附加内容"><DropZone zone="right" className="puck-split-dropzone puck-split-right-zone" minEmptyHeight={18} /></section></aside></div></article>;
 
         if (template === 'photographyGallery') return <article className="detail-page template-photographyGallery">
           <section className="photography-intro-layout" style={{ '--photography-intro-width': `${Math.min(100, Math.max(10, Number(photographyIntroWidth) || 45))}vw` }}>
-            <header className="detail-heading photography-heading"><h1>{title}</h1></header>
+            <header className="detail-heading photography-heading"><h1>{displayTitle}</h1></header>
             <div className="photography-intro puck-detail-sections">{children}</div>
           </section>
           <PhotographyGalleryCanvas gallery={gallery} uploadImage={onImageUpload} lightboxEnabled={photographyLightboxEnabled} />
@@ -2489,13 +2645,13 @@ function createConfig(imagePaths, category = {}, isSplitDetail = false, isPhotog
 
         if (template === 'photographyGallery2') return <article className="detail-page template-photographyGallery2">
           <div className="photography-gallery2-layout">
-            <section className="photography-gallery2-text puck-detail-sections"><header className="detail-heading"><h1>{title}</h1></header>{children}</section>
+            <section className="photography-gallery2-text puck-detail-sections"><header className="detail-heading"><h1>{displayTitle}</h1></header>{children}</section>
             <PhotographyGallery2Canvas uploadImage={onImageUpload} />
           </div>
         </article>;
 
         return <article className="detail-page template-articleReading">
-          <header className="detail-heading"><h1>{title}</h1></header>
+          <header className="detail-heading"><h1>{displayTitle}</h1></header>
           {images.length > 0 && <div className="article-detail-gallery puck-detail-gallery">{imageStack}</div>}
           <div className="puck-detail-sections">{children}</div>
         </article>;
@@ -2506,19 +2662,19 @@ function createConfig(imagePaths, category = {}, isSplitDetail = false, isPhotog
         label: '正文段落',
         fields: { text: { type: 'array', label: '段落', arrayFields: { text: { type: 'textarea', label: '文字' } }, defaultItemProps: { text: '' }, getItemSummary: (item) => (item.text || '').slice(0, 28) || '空段落' } },
         defaultProps: { text: textItems('在这里输入段落文字。') },
-        render: ({ id, text = [] }) => <TextPlacement id={id}><PuckInlineTextBlock id={id} text={text} typographyVariant="paragraph" className="detail-copy text-style-paragraph" style={previewTextStyle(typography.paragraph)} paragraphStyle={() => ({ marginBottom: `${Number(typography.paragraph?.paragraphSpacing ?? 12)}px`, textIndent: `${Number(typography.paragraph?.textIndent ?? 0)}px` })} /></TextPlacement>,
+        render: ({ id, text = [], textEn }) => <TextPlacement id={id}><PuckInlineTextBlock id={id} text={text} textEn={textEn} typographyVariant="paragraph" className="detail-copy text-style-paragraph" style={previewTextStyle(typography.paragraph)} paragraphStyle={() => ({ marginBottom: `${Number(typography.paragraph?.paragraphSpacing ?? 12)}px`, textIndent: `${Number(typography.paragraph?.textIndent ?? 0)}px` })} /></TextPlacement>,
       },
       SubheadingBlock: {
         label: '正文小标题',
         fields: { text: { type: 'textarea', label: '小标题文字' } },
         defaultProps: { text: '在这里输入正文小标题' },
-        render: ({ id, text = '' }) => <TextPlacement id={id}><PuckInlineSubheadingBlock id={id} text={text} style={previewTextStyle(typography.subheading)} /></TextPlacement>,
+        render: ({ id, text = '', textEn = '' }) => <TextPlacement id={id}><PuckInlineSubheadingBlock id={id} text={text} textEn={textEn} style={previewTextStyle(typography.subheading)} /></TextPlacement>,
       },
       NoteBlock: {
         label: '备注',
         fields: { text: { type: 'array', label: '段落', arrayFields: { text: { type: 'textarea', label: '文字' } }, defaultItemProps: { text: '' }, getItemSummary: (item) => (item.text || '').slice(0, 28) || '空段落' } },
         defaultProps: { text: textItems('在这里输入备注。') },
-        render: ({ id, text = [] }) => <TextPlacement id={id}><PuckInlineTextBlock id={id} text={text} typographyVariant="note" className="detail-copy text-style-note" style={previewTextStyle(typography.note)} paragraphStyle={() => ({ marginBottom: `${Number(typography.note?.paragraphSpacing ?? 8)}px`, textIndent: `${Number(typography.note?.textIndent ?? 0)}px` })} /></TextPlacement>,
+        render: ({ id, text = [], textEn }) => <TextPlacement id={id}><PuckInlineTextBlock id={id} text={text} textEn={textEn} typographyVariant="note" className="detail-copy text-style-note" style={previewTextStyle(typography.note)} paragraphStyle={() => ({ marginBottom: `${Number(typography.note?.paragraphSpacing ?? 8)}px`, textIndent: `${Number(typography.note?.textIndent ?? 0)}px` })} /></TextPlacement>,
       },
       SpecificationsBlock: {
         label: '作品参数',
@@ -2539,21 +2695,21 @@ function createConfig(imagePaths, category = {}, isSplitDetail = false, isPhotog
           return { ...params.fields, workSlug };
         },
         defaultProps: { text: '相关内容', category: '', workSlug: '' },
-        render: ({ id, text, category, workSlug }) => <PuckLinkBlock id={id} item={{ kind: 'internalLink', text, category, workSlug }} categories={allCategories} style={previewTextStyle(typography.internalLink)} />,
+        render: ({ id, text, textEn, category, workSlug }) => <PuckLinkBlock id={id} item={{ kind: 'internalLink', text, textEn, category, workSlug }} categories={allCategories} style={previewTextStyle(typography.internalLink)} />,
       },
       ExternalLinkBlock: {
         label: '站外超链接',
         fields: { text: { type: 'textarea', label: '显示文字' }, href: { type: 'text', label: 'HTTPS 链接地址' }, newTab: { type: 'radio', label: '打开方式', options: [{ label: '新标签打开', value: true }, { label: '当前标签打开', value: false }] } },
         defaultProps: { text: '外部链接', href: 'https://', newTab: true },
-        render: ({ id, text, href, newTab }) => <PuckLinkBlock id={id} item={{ kind: 'externalLink', text, href, newTab }} categories={allCategories} style={previewTextStyle(typography.externalLink)} />,
+        render: ({ id, text, textEn, href, newTab }) => <PuckLinkBlock id={id} item={{ kind: 'externalLink', text, textEn, href, newTab }} categories={allCategories} style={previewTextStyle(typography.externalLink)} />,
       },
       ImageBlock: {
         label: '图片',
         fields: {},
         defaultProps: { src: '', alt: '', caption: '' },
-        render: ({ id, src, alt, hoverZoom, cropAspect, cropScale, cropPosition, mobileCropAspect, mobileCropScale, mobileCropPosition, caption, captionSettings, linkLabel, photographyDescription }) => {
-          if (isPhotographyGallery2) return <PhotographyGallery2ImageBlock id={id} src={src} alt={alt} hoverZoom={hoverZoom} cropAspect={cropAspect} cropScale={cropScale} cropPosition={cropPosition} caption={caption} captionSettings={captionSettings} linkLabel={linkLabel} photographyDescription={photographyDescription} uploadImage={onImageUpload} />;
-          const imageEditor = <PuckImageEditor id={id} src={src} alt={alt} hoverZoom={hoverZoom} cropAspect={cropAspect} cropScale={cropScale} cropPosition={cropPosition} mobileCropAspect={mobileCropAspect} mobileCropScale={mobileCropScale} mobileCropPosition={mobileCropPosition} caption={caption} captionSettings={captionSettings} linkLabel={linkLabel} uploadImage={onImageUpload} />;
+        render: ({ id, src, alt, altEn, hoverZoom, cropAspect, cropScale, cropPosition, mobileCropAspect, mobileCropScale, mobileCropPosition, caption, captionEn, captionSettings, linkLabel, photographyDescription, photographyDescriptionEn }) => {
+          if (isPhotographyGallery2) return <PhotographyGallery2ImageBlock id={id} src={src} alt={alt} altEn={altEn} hoverZoom={hoverZoom} cropAspect={cropAspect} cropScale={cropScale} cropPosition={cropPosition} caption={caption} captionEn={captionEn} captionSettings={captionSettings} linkLabel={linkLabel} photographyDescription={photographyDescription} photographyDescriptionEn={photographyDescriptionEn} uploadImage={onImageUpload} />;
+          const imageEditor = <PuckImageEditor id={id} src={src} alt={alt} altEn={altEn} hoverZoom={hoverZoom} cropAspect={cropAspect} cropScale={cropScale} cropPosition={cropPosition} mobileCropAspect={mobileCropAspect} mobileCropScale={mobileCropScale} mobileCropPosition={mobileCropPosition} caption={caption} captionEn={captionEn} captionSettings={captionSettings} linkLabel={linkLabel} uploadImage={onImageUpload} />;
           return <MediaPlacementDrop id={id}><StandaloneImageActions id={id}>{imageEditor}</StandaloneImageActions></MediaPlacementDrop>;
         },
       },
@@ -2567,13 +2723,13 @@ function createConfig(imagePaths, category = {}, isSplitDetail = false, isPhotog
         label: '图片轮播',
         fields: {},
         defaultProps: { images: [] },
-        render: ({ id, images = [], caption, captionSettings }) => <MediaPlacementDrop id={id}><PuckImageCarouselEditor id={id} images={images} caption={caption} captionSettings={captionSettings} uploadImage={onImageUpload} /></MediaPlacementDrop>,
+        render: ({ id, images = [], caption, captionEn, captionSettings }) => <MediaPlacementDrop id={id}><PuckImageCarouselEditor id={id} images={images} caption={caption} captionEn={captionEn} captionSettings={captionSettings} uploadImage={onImageUpload} /></MediaPlacementDrop>,
       },
       SourceCardBlock: {
         label: '免责声明',
         fields: {},
         defaultProps: { text: sourceCardText, linkText: '', href: '' },
-        render: ({ id, text, linkText, href, caption, captionSettings, mobile }) => <MediaPlacementDrop id={id}><PuckSourceCard id={id} text={text} linkText={linkText} href={href} caption={caption} captionSettings={captionSettings} mobile={mobile} paragraphStyle={sourceCardParagraphStyle} externalLinkStyle={sourceCardExternalLinkStyle} /></MediaPlacementDrop>,
+        render: ({ id, text, linkText, linkTextEn, href, caption, captionEn, captionSettings, mobile }) => <MediaPlacementDrop id={id}><PuckSourceCard id={id} text={text} linkText={linkText} linkTextEn={linkTextEn} href={href} caption={caption} captionEn={captionEn} captionSettings={captionSettings} mobile={mobile} paragraphStyle={sourceCardParagraphStyle} externalLinkStyle={sourceCardExternalLinkStyle} /></MediaPlacementDrop>,
       },
       FreeSizeGroupBlock: {
         label: 'Free Size Group',
@@ -2585,7 +2741,7 @@ function createConfig(imagePaths, category = {}, isSplitDetail = false, isPhotog
         label: '本地视频',
         fields: { caption: { type: 'text', label: '视频说明' } },
         defaultProps: { src: '', caption: '' },
-        render: ({ id, src, caption, captionSettings, mobile }) => <MediaPlacementDrop id={id}><PuckLocalVideoEditor id={id} src={src} caption={caption} captionSettings={captionSettings} mobile={mobile} uploadVideo={onVideoUpload} /></MediaPlacementDrop>,
+        render: ({ id, src, caption, captionEn, captionSettings, mobile }) => <MediaPlacementDrop id={id}><PuckLocalVideoEditor id={id} src={src} caption={caption} captionEn={captionEn} captionSettings={captionSettings} mobile={mobile} uploadVideo={onVideoUpload} /></MediaPlacementDrop>,
       },
       VideoEmbedBlock: {
         label: '在线视频链接',
@@ -2597,13 +2753,17 @@ function createConfig(imagePaths, category = {}, isSplitDetail = false, isPhotog
         label: '宽幅图片（旧内容）',
         fields: { caption: { type: 'textarea', label: '图片说明' } },
         defaultProps: { caption: '', items: [] },
-        render: ({ caption, items = [] }) => <MediaPlacementDrop><div className="puck-wide-media-preview">{items.map((item, index) => item.src && <img key={`${item.src}-${index}`} src={`/${item.src.replace(/^\//, '')}`} alt={item.alt || ''} />)}{caption && <p>{caption}</p>}</div></MediaPlacementDrop>,
+        render: ({ caption, captionEn, items = [] }) => {
+          const canvasLocale = useContext(CanvasLocaleContext);
+          const displayCaption = canvasLocale === 'en' && captionEn?.trim() ? captionEn : caption;
+          return <MediaPlacementDrop><div className="puck-wide-media-preview">{items.map((item, index) => item.src && <img key={`${item.src}-${index}`} src={`/${item.src.replace(/^\//, '')}`} alt={item.alt || ''} />)}{displayCaption && <p>{displayCaption}</p>}</div></MediaPlacementDrop>;
+        },
       },
       QuoteBlock: {
         label: '引用',
         fields: { quote: { type: 'textarea', label: '引用内容' } },
         defaultProps: { quote: '引用内容' },
-        render: ({ id, quote }) => <TextPlacement id={id}><blockquote className="puck-detail-quote">{quote}</blockquote></TextPlacement>,
+        render: ({ id, quote, quoteEn }) => <TextPlacement id={id}><PuckInlineQuoteBlock id={id} quote={quote} quoteEn={quoteEn} /></TextPlacement>,
       },
       ResearchGroupBlock: {
         label: '群组',
@@ -2626,7 +2786,7 @@ const workCanvasGutter = 72;
 const workCanvasWidth = workCanvasContentWidth + 2 * workCanvasGutter;
 const clampCanvasZoom = (zoom) => Math.min(200, Math.max(10, zoom));
 
-function WorkCanvas({ tools, canvasViewport = 'desktop', onViewportChange }) {
+function WorkCanvas({ tools, canvasViewport = 'desktop', onViewportChange, canvasLocale = 'en', onLocaleChange, showLocaleSwitch = true }) {
   const preventCanvasNavigation = (event) => {
     if (event.target.closest('a[href]')) event.preventDefault();
   };
@@ -2730,17 +2890,24 @@ function WorkCanvas({ tools, canvasViewport = 'desktop', onViewportChange }) {
     fitWidth();
     if (viewportRef.current) requestAnimationFrame(() => updateLayoutGroups(viewportRef.current));
   }, [canvasViewport]);
+  useEffect(() => {
+    if (viewportRef.current) requestAnimationFrame(() => updateLayoutGroups(viewportRef.current));
+  }, [canvasLocale]);
 
   return <>
     <section className="puck-work-canvas">
     <div className="puck-work-preview" ref={viewportRef} onClickCapture={preventCanvasNavigation} onAuxClickCapture={preventCanvasNavigation} tabIndex={0} aria-label="作品画布，可滚动">
-      <div className="puck-work-sheet" data-canvas-viewport={canvasViewport} style={{ '--canvas-width': `${effectiveWidth}px`, '--canvas-gutter': `${effectiveGutter}px`, '--canvas-zoom': zoom / 100 }}>
+      <div className="puck-work-sheet" data-canvas-viewport={canvasViewport} data-canvas-locale={canvasLocale} style={{ '--canvas-width': `${effectiveWidth}px`, '--canvas-gutter': `${effectiveGutter}px`, '--canvas-zoom': zoom / 100 }}>
         <Puck.Preview />
       </div>
     </div>
     </section>
     {createPortal(<div className="puck-work-tools">{tools}</div>, document.getElementById('admin-tools'))}
     {createPortal(<div className="puck-canvas-toolbar" role="group" aria-label="画布缩放与视口">
+      {showLocaleSwitch && <div className="canvas-locale-switch" role="group" aria-label="画布语言切换">
+        <button type="button" aria-label="英文画布" title="编辑英文版" aria-pressed={canvasLocale === 'en'} onClick={() => onLocaleChange?.('en')}>EN</button>
+        <button type="button" aria-label="日文画布" title="编辑日文版" aria-pressed={canvasLocale === 'ja'} onClick={() => onLocaleChange?.('ja')}>JP</button>
+      </div>}
       <div className="canvas-viewport-switch" role="group" aria-label="画板视口切换">
         <button type="button" className="admin-icon-button" aria-label="桌面画板" title="桌面画板" aria-pressed={canvasViewport === 'desktop'} onClick={() => onViewportChange?.('desktop')}><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg></button>
         <button type="button" className="admin-icon-button" aria-label="手机画板" title="手机画板" aria-pressed={canvasViewport === 'mobile'} onClick={() => onViewportChange?.('mobile')}><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg></button>
@@ -2808,6 +2975,11 @@ export function PuckWorkEditor({ historyDocument, historyRevision, category, cat
   const setCanvasViewport = useCallback((next) => {
     setCanvasViewportState(saveCanvasViewport(next));
   }, []);
+  const [canvasLocale, setCanvasLocaleState] = useState(readSavedCanvasLocale);
+  const setCanvasLocale = useCallback((next) => {
+    setCanvasLocaleState(saveCanvasLocale(next));
+  }, []);
+  const effectiveLocale = canvasLocale;
   const [researchGroupMode, setResearchGroupMode] = useState(false);
   const [researchGroupIds, setResearchGroupIds] = useState([]);
   const [researchGroupMessage, setResearchGroupMessage] = useState('');
@@ -2846,7 +3018,7 @@ export function PuckWorkEditor({ historyDocument, historyRevision, category, cat
     pendingMedia.current = null;
     if (block) dispatchRef.current?.({ type: 'setData', data: (previous) => removeEmptyBlockById(previous, block.props.id) });
   };
-  const puckDocument = useMemo(() => historyDocument ?? workToPuckDocument(work), [work.category, work.slug, work.title, work.type, work.date, work.description, work.dimensions, work.material, work.image, work.imageScale, work.imagePosition, work.masonryThumbnail, work.template, work.photographyIntroWidth, work.photographyLightboxEnabled, work.seoTitle, work.seoDescription, work.gallery, work.leftSections, work.sections, work.articleLanguage]);
+  const puckDocument = useMemo(() => historyDocument ?? workToPuckDocument(work), [work.category, work.slug, work.title, work.titleEn, work.type, work.typeEn, work.date, work.description, work.dimensions, work.material, work.image, work.imageScale, work.imagePosition, work.masonryThumbnail, work.template, work.photographyIntroWidth, work.photographyLightboxEnabled, work.seoTitle, work.seoTitleEn, work.seoDescription, work.seoDescriptionEn, work.gallery, work.leftSections, work.sections, work.articleLanguage]);
   const photographyActive = ['photographyGallery', 'photographyGallery2'].includes(puckDocument?.root?.props?.template || work.template);
   useEffect(() => {
     if (!photographyActive || !researchGroupMode) return;
@@ -3054,12 +3226,12 @@ export function PuckWorkEditor({ historyDocument, historyRevision, category, cat
     };
   return <>
     <input ref={droppedFileInput} hidden type="file" onChange={uploadDroppedMedia} onCancel={cancelDroppedMedia} />
-    <CanvasViewportContext.Provider value={canvasViewport}><IndentTypographyContext.Provider value={siteTypography || {}}><ExternalLinkStyleContext.Provider value={siteTypography?.externalLink || {}}><CaptionStyleContext.Provider value={siteTypography?.note || {}}><Puck overrides={compactPuckOverrides} config={config} data={puckDocument} onAction={onPuckAction} permissions={{ duplicate: false, delete: false }} iframe={{ enabled: false }}>
+    <CanvasLocaleContext.Provider value={effectiveLocale}><CanvasViewportContext.Provider value={canvasViewport}><IndentTypographyContext.Provider value={siteTypography || {}}><ExternalLinkStyleContext.Provider value={siteTypography?.externalLink || {}}><CaptionStyleContext.Provider value={siteTypography?.note || {}}><Puck overrides={compactPuckOverrides} config={config} data={puckDocument} onAction={onPuckAction} permissions={{ duplicate: false, delete: false }} iframe={{ enabled: false }}>
     <PuckDispatchBridge dispatchRef={dispatchRef} historyDocument={historyDocument} historyRevision={historyRevision} />
     <div className="puck-admin-work">
       <div className="puck-work-editor-layout">
       <div className={`puck-work-composition${researchGroupMode && !photographyActive ? ' is-research-group-selecting' : ''}`} onPointerDownCapture={interceptResearchGroupPointer} onClickCapture={selectResearchGroupComponent} onKeyDownCapture={selectResearchGroupComponentByKeyboard}>
-          <WorkCanvas canvasViewport={canvasViewport} onViewportChange={(next) => { setCanvasViewport(next); if (next === 'mobile' && researchGroupMode) cancelResearchGroupSelection(); }} tools={<>
+          <WorkCanvas canvasViewport={canvasViewport} onViewportChange={(next) => { setCanvasViewport(next); if (next === 'mobile' && researchGroupMode) cancelResearchGroupSelection(); }} canvasLocale={effectiveLocale} onLocaleChange={setCanvasLocale} showLocaleSwitch={true} tools={<>
           <div className="puck-work-heading"><span>{category?.title || ''} · WORK</span><WorkHeadingFields urlSlug={urlSlug} research={category?.kind === 'research'} photography={photographyActive} /><div className="puck-work-heading-controls">
         {category?.kind !== 'research' && canvasViewport === 'desktop' && <TemplateControl />}
         {canvasViewport === 'desktop' && <div className="puck-work-heading-category-controls"><div className="category-move-control"><label className="canvas-field"><span>作品列表</span><select key={category?.slug} aria-label="选择作品列表" data-move-category defaultValue={category?.slug}>{(categories || []).map((item) => <option value={item.slug} key={item.slug}>{item.title}</option>)}</select></label><button className="canvas-add" type="button" data-action="move-work">Move</button></div>
@@ -3094,7 +3266,7 @@ export function PuckWorkEditor({ historyDocument, historyRevision, category, cat
         </div>
       </div>
     </div>
-    </Puck></CaptionStyleContext.Provider></ExternalLinkStyleContext.Provider></IndentTypographyContext.Provider></CanvasViewportContext.Provider>
+    </Puck></CaptionStyleContext.Provider></ExternalLinkStyleContext.Provider></IndentTypographyContext.Provider></CanvasViewportContext.Provider></CanvasLocaleContext.Provider>
     {carouselAnchor && createPortal(<PuckCarouselSettingsPanel seconds={carouselSeconds} anchor={carouselAnchor} onClose={() => setCarouselAnchor(null)} onConfirm={onSaveCarouselSeconds} />, document.body)}
     {typographyTarget && <PuckTextStylePanel key={typographyTarget} type={typographyTarget} style={{ ...typographyDefaults, ...(siteTypography?.[typographyTarget] || {}) }} fontFamilyDisabled={category?.kind === 'research' && ['paragraph', 'subheading', 'note'].includes(typographyTarget)} onClose={() => setTypographyTarget('')} onConfirm={onSaveTypography} />}
     {placementDialog && <div className="puck-placement-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) closePlacementDialog(); }}>

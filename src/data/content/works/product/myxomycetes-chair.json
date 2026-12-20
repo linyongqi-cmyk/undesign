@@ -12,6 +12,10 @@
       "text": [
         "粘菌はカビに似た生物群であり、多くのデザイナーを凌駕するほどの優れた経路計画能力を持っている。食べ物を探す際、最適なルートを正確に見つけ出すことができる。この椅子の全体的な形状は、粘菌が生み出す経路とよく似ている。椅子の脚は、粘菌が餌を求めて伸びるように、上へと成長しながら支持面を探すような形状になっている。また、座面にはわずかな凹凸が施されており、全体の造形に豊かなレイヤー感を加えている。",
         "使用アルゴリズム：経路探索アルゴリズム、Voronoi（ボロノイ）分割アルゴリズム、Voronoiノイズアルゴリズム"
+      ],
+      "textEn": [
+        "Slime molds (Myxomycetes) are mold-like organisms whose path-finding efficiency rivals that of human designers. When foraging for food, they trace optimal routes with remarkable accuracy. This chair echoes the branching networks they form: its legs reach upward like tendrils searching for support, while subtle undulations across the seat lend depth and layering to the overall silhouette.",
+        "Algorithms used: shortest-path search, Voronoi tessellation, and Voronoi noise."
       ]
     },
     {
@@ -34,18 +38,21 @@
     {
       "kind": "internalLink",
       "text": "シリーズ作品「UNCONVENTIONAL」はこちらです。",
+      "textEn": "Explore the series: UNCONVENTIONAL",
       "category": "visual",
       "workSlug": "unconventional-concept"
     },
     {
       "kind": "internalLink",
       "text": "シリーズ作品「UNCONVENTIONAL」のアニメーションはこちらです。",
+      "textEn": "Watch the UNCONVENTIONAL animation",
       "category": "visual",
       "workSlug": "unconventional-animation"
     },
     {
       "kind": "internalLink",
       "text": "フラクタル幾何学に関する研究はこちらです。「Fractal & Furniture」（2022.05）",
+      "textEn": "Read the fractal geometry research: “Fractal & Furniture” (2022.05)",
       "category": "research",
       "workSlug": "2205-fractal"
     }

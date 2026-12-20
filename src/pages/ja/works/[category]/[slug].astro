@@ -1,0 +1,17 @@
+---
+import WorkDetailPage from '../../../../components/pages/WorkDetailPage.astro';
+import { getCategories } from '../../../../lib/content';
+import type { Category, Work } from '../../../../lib/content/types';
+export const prerender = true;
+
+export async function getStaticPaths(): Promise<Array<{ params: { category: string; slug: string }; props: { category: Category; work: Work } }>> {
+  return getCategories().filter((category) => category.kind !== 'research').flatMap((category) => category.works.map((work) => ({
+    params: { category: category.slug, slug: work.slug },
+    props: { category, work },
+  })));
+}
+
+const { category, work } = Astro.props;
+---
+
+<WorkDetailPage locale="ja" category={category} work={work} />

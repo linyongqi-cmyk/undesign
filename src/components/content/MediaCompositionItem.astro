@@ -8,12 +8,15 @@ import { imageSrc } from '../../lib/content/images';
 import PortableText from './PortableText.astro';
 import MediaCaption from './MediaCaption.astro';
 import ImageLinkLabel from './ImageLinkLabel.astro';
-import type { ContentBlock as ContentBlockData, SiteSettings } from '../../lib/content/types';
+import { uiCopy } from '../../lib/content/ui-copy.js';
+import type { ContentBlock as ContentBlockData, Locale, SiteSettings } from '../../lib/content/types';
 
 type MediaItem = NonNullable<Extract<ContentBlockData, { kind: 'mediaComposition' }>['items']>[number];
 type TextVariant = keyof NonNullable<SiteSettings['typography']>;
 interface Props {
   articleLanguage?: 'ja' | 'zh';
+  locale?: Locale;
+  research?: boolean;
   item: MediaItem;
   index: number;
   rotationSeconds?: number;
@@ -22,7 +25,8 @@ interface Props {
   internalHref: (block: Extract<ContentBlockData, { kind: 'internalLink' }>) => string;
 }
 
-const { articleLanguage, item, index, rotationSeconds = 6, textStyle, internalHref } = Astro.props;
+const { articleLanguage, locale = 'en', research = false, item, index, rotationSeconds = 6, textStyle, internalHref } = Astro.props;
+const copy = uiCopy(locale);
 const images = item.kind === 'imageCarousel' ? item.images.filter((image) => image?.src) : [];
 const grouped = item.kind === 'content' ? item.block : undefined;
 const itemMobile = mobileWrapProps(item.mobile);
@@ -31,25 +35,25 @@ const itemMobile = mobileWrapProps(item.mobile);
 
 <div class="mobile-override-wrap" {...itemMobile.attrs} style={itemMobile.style}>
 {item.kind === 'imageCarousel'
-  ? <MediaCaption articleLanguage={articleLanguage} source={item}><div class="detail-media-composition-item" data-media-item={index + 1}>
-      <section class="detail-image-carousel" data-image-carousel data-rotation-seconds={rotationSeconds} aria-label={`作品图片轮播 ${index + 1}`}>
+  ? <MediaCaption articleLanguage={articleLanguage} locale={locale} research={research} source={item}><div class="detail-media-composition-item" data-media-item={index + 1}>
+      <section class="detail-image-carousel" data-image-carousel data-rotation-seconds={rotationSeconds} aria-label={copy.carouselIndexedAria(index + 1)}>
         <div class="detail-image-carousel-slides">
           {images.map((image, slideIndex) => <figure class:list={["detail-image-carousel-slide", { "is-active": slideIndex === 0 }]} aria-hidden={slideIndex === 0 ? 'false' : 'true'} {...cropFrameMobileAttrs(image)} style={cropFrameStyle(image)}>
-            <img src={imageSrc(image.src)} alt={image.alt || `作品图片 ${slideIndex + 1}`} loading={slideIndex === 0 ? 'eager' : 'lazy'} style={cropImageStyle(image)} />
+            <img src={imageSrc(image.src)} alt={image.alt || copy.workImageAlt(slideIndex + 1)} loading={slideIndex === 0 ? 'eager' : 'lazy'} style={cropImageStyle(image)} />
           </figure>)}
         </div>
-        <CarouselControls count={images.length} controlsAriaLabel="图片切换" />
+        <CarouselControls count={images.length} controlsAriaLabel={copy.carouselControlsAria} locale={locale} />
       </section>
     </div></MediaCaption>
   : grouped?.kind === 'paragraph' || grouped?.kind === 'richText' || grouped?.kind === 'note' ? <div class:list={["detail-media-composition-item", "detail-copy", grouped.kind === 'note' ? 'text-style-note' : 'text-style-paragraph']} data-media-item={index + 1} data-grouped-text style={textStyle(grouped.kind === 'note' ? 'note' : 'paragraph')}><PortableText value={grouped.text} /></div>
   : grouped?.kind === 'quote' ? <blockquote class="detail-media-composition-item detail-quote" data-grouped-text data-media-item={index + 1}>{grouped.quote}</blockquote>
-  : grouped?.kind === 'internalLink' || grouped?.kind === 'externalLink' ? <p class:list={["detail-media-composition-item", "detail-copy", `text-style-${grouped.kind}`]} data-media-item={index + 1} data-grouped-text style={textStyle(grouped.kind)}><a class="text-link" href={grouped.kind === 'internalLink' ? internalHref(grouped) : grouped.href} target={grouped.kind === 'externalLink' && grouped.newTab !== false ? '_blank' : undefined} rel={grouped.kind === 'externalLink' && grouped.newTab !== false ? 'noopener noreferrer' : undefined}>{grouped.text || '链接'} →</a></p>
+  : grouped?.kind === 'internalLink' || grouped?.kind === 'externalLink' ? <p class:list={["detail-media-composition-item", "detail-copy", `text-style-${grouped.kind}`]} data-media-item={index + 1} data-grouped-text style={textStyle(grouped.kind)}><a class="text-link" href={grouped.kind === 'internalLink' ? internalHref(grouped) : grouped.href} target={grouped.kind === 'externalLink' && grouped.newTab !== false ? '_blank' : undefined} rel={grouped.kind === 'externalLink' && grouped.newTab !== false ? 'noopener noreferrer' : undefined}>{grouped.text || copy.linkFallback} →</a></p>
   : grouped?.kind === 'specifications' ? <dl class="detail-media-composition-item detail-specifications text-style-specifications" data-grouped-text style={textStyle('specifications')} data-media-item={index + 1}>{(grouped.items || []).map((entry) => <div><dt>{entry.label}:</dt><dd>{entry.value}</dd></div>)}</dl>
-  : grouped?.kind === 'localVideo' && grouped.src ? <MediaCaption articleLanguage={articleLanguage} source={grouped}><figure class="detail-media-composition-item detail-video" data-media-item={index + 1}><video controls preload="metadata" src={imageSrc(grouped.src)} /></figure></MediaCaption>
-  : grouped?.kind === 'videoEmbed' && videoSource(grouped.url) ? <MediaCaption articleLanguage={articleLanguage} source={grouped}><figure class="detail-media-composition-item detail-video" data-media-item={index + 1}><iframe src={videoSource(grouped.url)} title={grouped.caption || '作品视频'} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen /></figure></MediaCaption>
+  : grouped?.kind === 'localVideo' && grouped.src ? <MediaCaption articleLanguage={articleLanguage} locale={locale} research={research} source={grouped}><figure class="detail-media-composition-item detail-video" data-media-item={index + 1}><video controls preload="metadata" src={imageSrc(grouped.src)} /></figure></MediaCaption>
+  : grouped?.kind === 'videoEmbed' && videoSource(grouped.url) ? <MediaCaption articleLanguage={articleLanguage} locale={locale} research={research} source={grouped}><figure class="detail-media-composition-item detail-video" data-media-item={index + 1}><iframe src={videoSource(grouped.url)} title={grouped.caption || copy.workVideoTitle} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen /></figure></MediaCaption>
   : grouped?.kind === 'wideMedia' ? <div class="detail-media-composition-item detail-wide-media" data-media-item={index + 1}><div class="detail-wide-media-track">{(grouped.items || []).map((entry) => entry.src && <img src={imageSrc(entry.src)} alt={entry.alt || ''} loading="lazy" />)}</div>{grouped.caption && <p>{grouped.caption}</p>}</div>
-  : item.kind === 'image' && item.image.src ? <MediaCaption articleLanguage={articleLanguage} source={item.image}><figure class="detail-media-composition-item" data-media-item={index + 1} {...imageHoverAttributes(item.image)} {...cropFrameMobileAttrs(item.image)} style={cropFrameStyle(item.image)}>
-      <img src={imageSrc(item.image.src)} alt={item.image.alt || `作品图片 ${index + 1}`} loading={Astro.props.eagerImage ? "eager" : "lazy"} style={cropImageStyle(item.image)} />
-      <ImageLinkLabel image={item.image} />
+  : item.kind === 'image' && item.image.src ? <MediaCaption articleLanguage={articleLanguage} locale={locale} research={research} source={item.image}><figure class="detail-media-composition-item" data-media-item={index + 1} {...imageHoverAttributes(item.image)} {...cropFrameMobileAttrs(item.image)} style={cropFrameStyle(item.image)}>
+      <img src={imageSrc(item.image.src)} alt={item.image.alt || copy.workImageAlt(index + 1)} loading={Astro.props.eagerImage ? "eager" : "lazy"} style={cropImageStyle(item.image)} />
+      <ImageLinkLabel image={item.image} locale={locale} research={research} />
     </figure></MediaCaption> : null}
 </div>

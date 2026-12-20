@@ -9,7 +9,10 @@ function groupItems(track) {
 }
 
 function aspectRatio(element) {
-  const [width, height = 1] = (element.style.aspectRatio || (element.hasAttribute('data-side-fitted-media') ? '' : getComputedStyle(element).aspectRatio)).split('/').map(Number);
+  const locked = element.hasAttribute('data-side-fitted-media')
+    || element.hasAttribute('data-layout-video-frame')
+    || element.matches('[data-fixed-layout-carousel], [data-fixed-layout-carousel] .puck-image-viewport');
+  const [width, height = 1] = (element.style.aspectRatio || (locked ? '' : getComputedStyle(element).aspectRatio)).split('/').map(Number);
   return width > 0 && height > 0 ? width / height : 0;
 }
 
@@ -17,7 +20,9 @@ function mediaRatio(item, lockMediaFrame) {
   const carousel = item.querySelector('.detail-image-carousel-slides, .puck-image-carousel-editor');
   const previewCarousel = carousel?.matches('.puck-image-carousel-editor');
   const media = carousel
-    ? carousel.querySelector(previewCarousel ? '.puck-carousel-thumbnail-row img[src]' : 'img[src]')
+    ? (previewCarousel
+      ? carousel.querySelector('.puck-carousel-thumbnail-row img[src]') || carousel.querySelector('.puck-image-viewport img[src]')
+      : carousel.querySelector('img[src]'))
     : item.matches('.source-media-card') ? item : item.querySelector('.source-media-card, img[src], video, iframe, .puck-video-embed-preview');
   if (!media) return 1;
   const frame = previewCarousel

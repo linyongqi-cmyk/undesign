@@ -13,13 +13,13 @@ colors:
   admin-subtle: "#efefed"
 typography:
   navigation:
-    fontFamily: 'Inter, "Noto Sans JP", sans-serif'
+    fontFamily: '"IBM Plex Sans", "IBM Plex Sans JP", sans-serif'
     fontSize: "18px"
     fontWeight: 300
     lineHeight: 1.2
     letterSpacing: "0.02em"
   work-body:
-    fontFamily: "Noto Sans JP"
+    fontFamily: "IBM Plex Sans JP"
     fontSize: "14px"
     fontWeight: 300
     lineHeight: 1.8
@@ -65,7 +65,7 @@ components:
 <!-- impeccable:design-map -->
 Name: LIN YONGQI 作品集
 Colors: primary: primary #202020; neutral: page #fbfbfa; neutral: page-divider #d8d8d6; neutral: work-body #555555; neutral: admin-text #30302e; neutral: admin-muted #777777 (+3 more in the sidecar)
-Fonts: Inter (navigation); Noto Sans JP (work-body)
+Fonts: IBM Plex Sans / IBM Plex Sans JP / IBM Plex Sans SC (self-hosted tri-lingual)
 Spacing: work-grid-gap 16px, work-block-gap 12px, work-group-gap 0px, media-caption-default 4px, admin-label-gap 4px, admin-field-gap 8px, admin-panel-padding 12px
 Radius: admin-control 2px
 Full: .impeccable/design-full.md (read a section when you need its detail)

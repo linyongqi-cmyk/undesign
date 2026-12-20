@@ -1,7 +1,6 @@
-@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400&family=Noto+Sans+SC:wght@300;400&display=swap");
 @import url('/src/styles/global.css');
 
-:root{font-family:Inter,'Helvetica Neue','Hiragino Kaku Gothic ProN','Noto Sans JP',Arial,sans-serif;color:#202020;background:#f4f4f2;font-synthesis:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
+:root{font-family:'IBM Plex Sans','IBM Plex Sans JP','IBM Plex Sans SC','Helvetica Neue',Arial,sans-serif;color:#202020;background:#f4f4f2;font-synthesis:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
 *{box-sizing:border-box}
 body.admin-body{margin:0;min-width:320px;min-height:100vh;background:#f4f4f2}
 .admin-shell{min-height:100vh;display:flex;flex-direction:column}
@@ -343,6 +342,10 @@ body.admin-body{margin:0;min-width:320px;min-height:100vh;background:#f4f4f2}
 .admin-canvas .canvas-home-navigation .brand-logo{width:100%;height:auto}
 .admin-canvas .canvas-home-navigation nav{display:flex;flex-direction:column;align-items:flex-start;gap:clamp(8px,1.5cqw,18px)}
 .admin-canvas .canvas-home-navigation .nav-link{font-size:clamp(11px,1.2cqw,15px);line-height:1.2}
+.admin-canvas .canvas-home-navigation .nav-lang{display:inline-flex;align-items:baseline;gap:3px;font-size:clamp(9px,1.0cqw,12px);white-space:nowrap}
+.admin-canvas .canvas-home-navigation .nav-lang-option{font-weight:300;opacity:.55}
+.admin-canvas .canvas-home-navigation .nav-lang-option.active{font-weight:600;opacity:1}
+.admin-canvas .canvas-home-navigation .nav-lang-sep{opacity:.38}
 .admin-canvas .canvas-home-navigation .nav-group{display:flex;flex-direction:column;align-items:flex-start;gap:clamp(6px,.9cqw,10px)}
 .admin-canvas .canvas-home-navigation .nav-submenu-reveal[inert]{display:none;grid-template-rows:0fr}
 .admin-canvas .canvas-home-navigation .nav-submenu{display:flex;flex-direction:column;gap:clamp(4px,.8cqw,8px);padding-left:clamp(8px,1.2cqw,14px)}
@@ -1500,7 +1503,7 @@ body.admin-body{margin:0;min-width:320px;min-height:100vh;background:#f4f4f2}
 
 /* Shared admin control scale. These rules target editing chrome, not portfolio content. */
 :root{
- --admin-ui-font:Inter,'Helvetica Neue','Hiragino Kaku Gothic ProN','Noto Sans JP',Arial,sans-serif;
+ --admin-ui-font:'IBM Plex Sans','IBM Plex Sans JP','IBM Plex Sans SC','Helvetica Neue',Arial,sans-serif;
  --admin-ui-text:#30302e;--admin-ui-muted:#777;--admin-ui-border:#d8d8d5;
  --admin-ui-surface:#fff;--admin-ui-subtle:#efefed;--admin-ui-radius:2px;
  --admin-ui-control-size:11px;--admin-ui-label-size:10px;--admin-ui-icon-size:16px;
@@ -1695,10 +1698,13 @@ select::-ms-expand {
 }
 
 /* Studio-style Desktop / Mobile canvas switcher and mobile override controls */
-.canvas-viewport-switch { display: inline-flex; border: 1px solid #d4d4d0; background: #fff; margin-right: 6px; }
-.canvas-viewport-switch button { min-height: 28px; min-width: 44px; padding: 2px 10px; border: 0; background: transparent; color: #666; font-size: 11px; cursor: pointer; }
-.canvas-viewport-switch button + button { border-left: 1px solid #d4d4d0; }
-.canvas-viewport-switch button[aria-pressed="true"] { background: #202020; color: #fff; }
+.canvas-viewport-switch, .canvas-locale-switch { display: inline-flex; border: 1px solid #d4d4d0; background: #fff; margin-right: 6px; }
+.canvas-viewport-switch button, .canvas-locale-switch button { min-height: 28px; min-width: 34px; padding: 2px 8px; border: 0; background: transparent; color: #666; font-size: 11px; cursor: pointer; }
+.canvas-viewport-switch button + button, .canvas-locale-switch button + button { border-left: 1px solid #d4d4d0; }
+.canvas-viewport-switch button[aria-pressed="true"], .canvas-locale-switch button[aria-pressed="true"] { background: #202020; color: #fff; }
+.puck-work-preview [data-locale-fallback="true"] { opacity: .68; }
+.canvas-about [data-edit-placeholder]:empty::before { content: attr(data-edit-placeholder); color: #9a9a95; }
+.canvas-about .bio-copy[data-empty-placeholder]:empty::before { content: attr(data-empty-placeholder); color: #9a9a95; }
 .puck-mobile-mode-banner { padding: 14px; border: 1px solid #dededb; background: #fbfbfa; display: flex; flex-direction: column; gap: 8px; }
 .puck-mobile-mode-banner h3 { margin: 0; font-size: 12px; font-weight: 500; color: #202020; }
 .puck-mobile-mode-banner p { margin: 0; font-size: 11px; line-height: 1.6; color: #666; }
@@ -2053,7 +2059,7 @@ select::-ms-expand {
   stroke-linejoin: round;
 }
 .canvas-zoom-value { display: none; }
-.admin-topbar :is(.admin-icon-button, .canvas-viewport-switch button) {
+.admin-topbar :is(.admin-icon-button, .canvas-viewport-switch button, .canvas-locale-switch button) {
   box-sizing: border-box;
   width: 30px;
   height: 30px;

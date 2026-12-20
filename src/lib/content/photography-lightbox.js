@@ -1,4 +1,5 @@
 import { sortPhotographyGalleryVisualOrder } from './photography-gallery-layout.js';
+import { uiCopy } from './ui-copy.js';
 
 let activePhotographyLightbox = null;
 
@@ -39,11 +40,13 @@ function applyTextStyle(element, style = {}) {
   }
 }
 
-/** @param {{items?: Array<{id?: string, src: string, alt?: string, aspect?: number, cropAspect?: number, cropScale?: number, cropPosition?: string, photographyDescription?: string, element?: HTMLElement}>, startId?: string, baseUrl?: string, descriptionStyle?: Record<string, string | number>, returnFocus?: HTMLElement, frameSelector?: string}} options */
+/** @param {{items?: Array<{id?: string, src: string, alt?: string, aspect?: number, cropAspect?: number, cropScale?: number, cropPosition?: string, photographyDescription?: string, element?: HTMLElement}>, startId?: string, baseUrl?: string, descriptionStyle?: Record<string, string | number>, returnFocus?: HTMLElement, frameSelector?: string, locale?: 'en' | 'ja'}} options */
 export function openPhotographyLightbox({
-  items: sourceItems = [], startId, baseUrl = '/', descriptionStyle = {}, frameSelector,
+  items: sourceItems = [], startId, baseUrl = '/', descriptionStyle = {}, frameSelector, locale,
 }) {
   if (typeof document === 'undefined' || !Array.isArray(sourceItems) || !sourceItems.length) return null;
+  const effectiveLocale = locale || (document.documentElement.lang === 'ja' ? 'ja' : 'en');
+  const labels = uiCopy(effectiveLocale).lightbox;
   activePhotographyLightbox?.close();
 
   const items = sourceItems.map((image, index) => ({
@@ -64,11 +67,11 @@ export function openPhotographyLightbox({
   dialog.tabIndex = -1;
   dialog.setAttribute('role', 'dialog');
   dialog.setAttribute('aria-modal', 'true');
-  dialog.setAttribute('aria-label', '摄影图集放大预览');
+  dialog.setAttribute('aria-label', labels.dialogAria);
   const closeButton = document.createElement('button');
   closeButton.type = 'button';
   closeButton.className = 'photography-lightbox-close';
-  closeButton.setAttribute('aria-label', '关闭图片预览');
+  closeButton.setAttribute('aria-label', labels.closeAria);
   const closeIcon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   closeIcon.setAttribute('viewBox', '0 0 24 24');
   closeIcon.setAttribute('aria-hidden', 'true');
@@ -91,14 +94,14 @@ export function openPhotographyLightbox({
   const nextButton = document.createElement('button');
   nextButton.type = 'button';
   nextButton.className = 'photography-lightbox-image-button';
-  nextButton.setAttribute('aria-label', '查看下一张图片');
+  nextButton.setAttribute('aria-label', labels.nextAria);
   const image = document.createElement('img');
   image.className = 'photography-lightbox-image';
   image.alt = '';
   const loading = document.createElement('span');
   loading.className = 'photography-lightbox-loading';
   loading.setAttribute('role', 'status');
-  loading.textContent = '加载中…';
+  loading.textContent = labels.loading;
   const descriptionBody = document.createElement('div');
   descriptionBody.className = 'photography-lightbox-description-body';
   descriptionBody.hidden = true;
@@ -110,16 +113,16 @@ export function openPhotographyLightbox({
   const readMoreButton = document.createElement('button');
   readMoreButton.type = 'button';
   readMoreButton.className = 'photography-lightbox-read-more';
-  readMoreButton.textContent = 'Read more';
+  readMoreButton.textContent = labels.readMore;
   readMoreButton.hidden = true;
   description.append(descriptionTextNode, readMoreButton);
   const descriptionToggle = document.createElement('button');
   descriptionToggle.type = 'button';
   descriptionToggle.className = 'photography-lightbox-description-toggle';
-  descriptionToggle.setAttribute('aria-label', '显示摄影说明');
+  descriptionToggle.setAttribute('aria-label', labels.showDescription);
   descriptionToggle.setAttribute('aria-controls', description.id);
   descriptionToggle.setAttribute('aria-expanded', 'false');
-  descriptionToggle.title = '显示摄影说明';
+  descriptionToggle.title = labels.showDescription;
   const descriptionIcon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   descriptionIcon.setAttribute('viewBox', '0 0 24 24');
   descriptionIcon.setAttribute('aria-hidden', 'true');
@@ -135,12 +138,12 @@ export function openPhotographyLightbox({
   const readerPanel = document.createElement('div');
   readerPanel.className = 'photography-lightbox-reader-panel';
   readerPanel.setAttribute('role', 'region');
-  readerPanel.setAttribute('aria-label', '完整摄影说明');
+  readerPanel.setAttribute('aria-label', labels.fullDescriptionAria);
   const sheetHandle = document.createElement('button');
   sheetHandle.type = 'button';
   sheetHandle.className = 'photography-lightbox-sheet-handle';
-  sheetHandle.setAttribute('aria-label', '收起摄影说明');
-  sheetHandle.title = '收起摄影说明';
+  sheetHandle.setAttribute('aria-label', labels.collapseDescription);
+  sheetHandle.title = labels.collapseDescription;
   const readerText = document.createElement('p');
   readerText.className = 'photography-lightbox-reader-text text-style-paragraph';
   applyTextStyle(readerText, descriptionStyle);
@@ -267,11 +270,11 @@ export function openPhotographyLightbox({
     descriptionBody.hidden = !isDescriptionExpanded;
     descriptionToggle.hidden = !hasDescription;
     descriptionToggle.setAttribute('aria-expanded', String(isDescriptionExpanded));
-    descriptionToggle.setAttribute('aria-label', isDescriptionExpanded ? '隐藏摄影说明' : '显示摄影说明');
-    descriptionToggle.title = isDescriptionExpanded ? '隐藏摄影说明' : '显示摄影说明';
+    descriptionToggle.setAttribute('aria-label', isDescriptionExpanded ? labels.hideDescription : labels.showDescription);
+    descriptionToggle.title = isDescriptionExpanded ? labels.hideDescription : labels.showDescription;
     descriptionArrow.setAttribute('d', isDescriptionExpanded ? 'M9 6l6 6-6 6' : 'M6 9l6 6 6-6');
     resizeFrame(cropAspect || item.aspect);
-    nextButton.setAttribute('aria-label', orderedItems.length > 1 ? '查看下一张图片' : '当前图片');
+    nextButton.setAttribute('aria-label', orderedItems.length > 1 ? labels.nextAria : labels.currentAria);
     image.onload = () => {
       if (version !== loadVersion) return;
       if (!cropAspect && image.naturalWidth && image.naturalHeight) resizeFrame(image.naturalWidth / image.naturalHeight);
@@ -281,7 +284,7 @@ export function openPhotographyLightbox({
     image.onerror = () => {
       if (version !== loadVersion) return;
       loading.hidden = true;
-      loadError.textContent = '图片加载失败';
+      loadError.textContent = labels.loadError;
       loadError.hidden = false;
     };
     image.src = resolveImageUrl(item.src, baseUrl);
@@ -339,8 +342,8 @@ export function openPhotographyLightbox({
     descriptionExpanded = Boolean(nextExpanded);
     descriptionBody.hidden = !descriptionExpanded;
     descriptionToggle.setAttribute('aria-expanded', String(descriptionExpanded));
-    descriptionToggle.setAttribute('aria-label', descriptionExpanded ? '隐藏摄影说明' : '显示摄影说明');
-    descriptionToggle.title = descriptionExpanded ? '隐藏摄影说明' : '显示摄影说明';
+    descriptionToggle.setAttribute('aria-label', descriptionExpanded ? labels.hideDescription : labels.showDescription);
+    descriptionToggle.title = descriptionExpanded ? labels.hideDescription : labels.showDescription;
     descriptionArrow.setAttribute('d', descriptionExpanded ? 'M9 6l6 6-6 6' : 'M6 9l6 6 6-6');
     syncReadMoreVisibility();
   };

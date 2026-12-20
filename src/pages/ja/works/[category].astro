@@ -1,0 +1,13 @@
+---
+import CategoryPage from '../../../components/pages/CategoryPage.astro';
+import { getCategories } from '../../../lib/content';
+export const prerender = true;
+
+export async function getStaticPaths() {
+  return getCategories().map((category) => ({ params: { category: category.slug }, props: { category } }));
+}
+
+const { category } = Astro.props;
+---
+
+<CategoryPage locale="ja" category={category} />

@@ -11,6 +11,9 @@
       "kind": "paragraph",
       "text": [
         "登場するシーンには、海底、宇宙船内、氷河期、地下河川、エイリアン工場、ピンクの夕焼け、洞窟、ホタルの森、稲田、微視的な世界などが含まれている。各シーンが素早いモンタージュ技法で切り替わり、それぞれのシーン特有の背景音が流れる。これにより、観る人がまるでその場にいるかのような没入感を体験できるようになっている。"
+      ],
+      "textEn": [
+        "The animation moves across scenes including the ocean floor, a spacecraft interior, an ice age, an underground river, an alien factory, a pink sunset, a cave, a firefly forest, rice paddies, and a microscopic world. Rapid montage cuts pair each setting with its own ambient soundscape, immersing the viewer directly inside every environment."
       ]
     },
     {
@@ -30,11 +33,16 @@
           "text": [
             "Scene assets courtesy of the following creators (modown.cn):\n・1109\n・Hans\n・ThisMan\n・zsy\n・阿米\n・阿楠\n・独狼\n・杏丶林",
             "Sound effects (non-commercial use). Sources:"
+          ],
+          "textEn": [
+            "Scene assets courtesy of the following creators (modown.cn):\n• 1109\n• Hans\n• ThisMan\n• zsy\n• 阿米\n• 阿楠\n• 独狼\n• 杏丶林",
+            "Sound effects (non-commercial use). Sources:"
           ]
         },
         {
           "kind": "externalLink",
           "text": "・Slime Sound (CC-BY-NC) — Mattia Greyfox\n　https://www.ear0.com/sound/15697",
+          "textEn": "• Slime Sound (CC-BY-NC), Mattia Greyfox\n  https://www.ear0.com/sound/15697",
           "href": "https://www.ear0.com/sound/15697",
           "newTab": true,
           "blockIndent": 0,
@@ -43,6 +51,7 @@
         {
           "kind": "externalLink",
           "text": "・Blizzard Sound (CC-BY) — Pedaling Prince\n　https://www.ear0.com/sound/10239",
+          "textEn": "• Blizzard Sound (CC-BY), Pedaling Prince\n  https://www.ear0.com/sound/10239",
           "href": "https://www.ear0.com/sound/10239",
           "newTab": true,
           "blockIndent": 0,
@@ -53,18 +62,21 @@
     {
       "kind": "internalLink",
       "text": "シリーズ作品「UNCONVENTIONAL」はこちらです。",
+      "textEn": "Explore the series: UNCONVENTIONAL",
       "category": "visual",
       "workSlug": "unconventional-concept"
     },
     {
       "kind": "internalLink",
       "text": "3Dプリントによる実物化作品「Myxomycetes chair」はこちらです。",
+      "textEn": "View the 3D-printed physical piece: Myxomycetes Chair",
       "category": "product",
       "workSlug": "myxomycetes-chair"
     },
     {
       "kind": "internalLink",
       "text": "フラクタル幾何学に関する研究はこちらです。「Fractal & Furniture」（2022.05）",
+      "textEn": "Read the fractal geometry research: “Fractal & Furniture” (2022.05)",
       "category": "research",
       "workSlug": "2205-fractal"
     }

@@ -1,3 +1,4 @@
+export type Locale = 'en' | 'ja';
 export type Template = 'splitDetail' | 'articleReading' | 'photographyGallery' | 'photographyGallery2';
 
 type MobileLayoutMode = 'stack' | 'keep' | 'columns2' | 'scroll';
@@ -10,13 +11,16 @@ export type MobileOverride = {
 };
 
 type MediaCaptionSettings = { position: 'top' | 'bottom'; gap: number };
-type ImageLinkLabel = { text: string; href: string; newTab: boolean };
+type ImageLinkLabel = { text: string; textEn?: string; href: string; newTab: boolean };
 
 export type ContentImage = {
   src: string;
   alt?: string;
+  altEn?: string;
   photographyDescription?: string;
+  photographyDescriptionEn?: string;
   caption?: string;
+  captionEn?: string;
   captionSettings?: MediaCaptionSettings;
   linkLabel?: ImageLinkLabel;
   cropAspect?: number;
@@ -28,33 +32,33 @@ export type ContentImage = {
   hoverZoom?: { enabled: boolean; scale: number; origin: 'left' | 'center' | 'right' };
 };
 
-export type SourceCard = { kind: 'sourceCard'; text: string; linkText?: string; href?: string; caption?: string; captionSettings?: MediaCaptionSettings };
+export type SourceCard = { kind: 'sourceCard'; text: string; textEn?: string; linkText?: string; linkTextEn?: string; href?: string; caption?: string; captionEn?: string; captionSettings?: MediaCaptionSettings };
 export type FreeSizeItem =
   | { id: string; kind: 'image'; image: ContentImage; mobile?: MobileOverride }
-  | { id: string; kind: 'imageCarousel'; images: ContentImage[]; caption?: string; captionSettings?: MediaCaptionSettings; mobile?: MobileOverride }
-  | { id: string; kind: 'localVideo'; src: string; caption?: string; captionSettings?: MediaCaptionSettings; mobile?: MobileOverride }
-  | { id: string; kind: 'videoEmbed'; url: string; caption?: string; captionSettings?: MediaCaptionSettings; mobile?: MobileOverride }
-  | { id: string; kind: 'sourceCard'; text: string; linkText?: string; href?: string; caption?: string; captionSettings?: MediaCaptionSettings; mobile?: MobileOverride }
+  | { id: string; kind: 'imageCarousel'; images: ContentImage[]; caption?: string; captionEn?: string; captionSettings?: MediaCaptionSettings; mobile?: MobileOverride }
+  | { id: string; kind: 'localVideo'; src: string; caption?: string; captionEn?: string; captionSettings?: MediaCaptionSettings; mobile?: MobileOverride }
+  | { id: string; kind: 'videoEmbed'; url: string; caption?: string; captionEn?: string; captionSettings?: MediaCaptionSettings; mobile?: MobileOverride }
+  | { id: string; kind: 'sourceCard'; text: string; textEn?: string; linkText?: string; linkTextEn?: string; href?: string; caption?: string; captionEn?: string; captionSettings?: MediaCaptionSettings; mobile?: MobileOverride }
   | { id: string; kind: 'component'; block: ContentBlock; mobile?: MobileOverride };
 export type FreeSizeGroup = { kind: 'freeSizeGroup'; mode: 'work' | 'research'; anchorItemId?: string; height?: number; overflowRight?: boolean; items: FreeSizeItem[] };
 
 export type ContentBlock = { blockIndent?: number; blockIndentSize?: number; displayWidth?: number; displayHeight?: number; mobile?: MobileOverride } & (
-  | { kind: 'richText'; text: string[] }
-  | { kind: 'paragraph'; text: string[] }
-  | { kind: 'subheading'; text: string }
-  | { kind: 'note'; text: string[] }
-  | { kind: 'internalLink'; text: string; category: string; workSlug?: string }
-  | { kind: 'externalLink'; text: string; href: string; newTab?: boolean }
+  | { kind: 'richText'; text: string[]; textEn?: string[] }
+  | { kind: 'paragraph'; text: string[]; textEn?: string[] }
+  | { kind: 'subheading'; text: string; textEn?: string }
+  | { kind: 'note'; text: string[]; textEn?: string[] }
+  | { kind: 'internalLink'; text: string; textEn?: string; category: string; workSlug?: string }
+  | { kind: 'externalLink'; text: string; textEn?: string; href: string; newTab?: boolean }
   | { kind: 'imageWithCaption'; image: ContentImage }
   | { kind: 'imagePair'; images: ContentImage[] }
-  | { kind: 'mediaComposition'; overflowRight?: boolean; overflowSettings?: { align?: 'top' | 'bottom' | 'stretch'; gap?: 'default' | 'media' | number; textWidth?: 'auto' | number }; columns?: Array<{ items: Array<{ kind: 'image'; image: ContentImage; mobile?: MobileOverride } | { kind: 'imageCarousel'; images: ContentImage[]; caption?: string; captionSettings?: MediaCaptionSettings; mobile?: MobileOverride } | { kind: 'content'; block: ContentBlock; mobile?: MobileOverride }> }>; items?: Array<{ kind: 'image'; image: ContentImage; mobile?: MobileOverride } | { kind: 'imageCarousel'; images: ContentImage[]; caption?: string; captionSettings?: MediaCaptionSettings; mobile?: MobileOverride } | { kind: 'content'; block: ContentBlock; mobile?: MobileOverride }> }
-  | { kind: 'imageCarousel'; images: ContentImage[]; caption?: string; captionSettings?: MediaCaptionSettings }
-  | { kind: 'localVideo'; src: string; caption?: string; captionSettings?: MediaCaptionSettings }
-  | { kind: 'videoEmbed'; url: string; caption?: string; captionSettings?: MediaCaptionSettings }
-  | { kind: 'wideMedia'; items: Array<ContentImage>; caption?: string }
-  | { kind: 'quote'; quote: string }
-  | { kind: 'specifications'; items?: Array<{ label: string; value: string }>; dimensions?: string; material?: string; date?: string }
-  | { kind: 'link'; linkLabel: string; linkHref: string }
+  | { kind: 'mediaComposition'; overflowRight?: boolean; overflowSettings?: { align?: 'top' | 'bottom' | 'stretch'; gap?: 'default' | 'media' | number; textWidth?: 'auto' | number }; columns?: Array<{ items: Array<{ kind: 'image'; image: ContentImage; mobile?: MobileOverride } | { kind: 'imageCarousel'; images: ContentImage[]; caption?: string; captionEn?: string; captionSettings?: MediaCaptionSettings; mobile?: MobileOverride } | { kind: 'content'; block: ContentBlock; mobile?: MobileOverride }> }>; items?: Array<{ kind: 'image'; image: ContentImage; mobile?: MobileOverride } | { kind: 'imageCarousel'; images: ContentImage[]; caption?: string; captionEn?: string; captionSettings?: MediaCaptionSettings; mobile?: MobileOverride } | { kind: 'content'; block: ContentBlock; mobile?: MobileOverride }> }
+  | { kind: 'imageCarousel'; images: ContentImage[]; caption?: string; captionEn?: string; captionSettings?: MediaCaptionSettings }
+  | { kind: 'localVideo'; src: string; caption?: string; captionEn?: string; captionSettings?: MediaCaptionSettings }
+  | { kind: 'videoEmbed'; url: string; caption?: string; captionEn?: string; captionSettings?: MediaCaptionSettings }
+  | { kind: 'wideMedia'; items: Array<ContentImage>; caption?: string; captionEn?: string }
+  | { kind: 'quote'; quote: string; quoteEn?: string }
+  | { kind: 'specifications'; items?: Array<{ label: string; labelEn?: string; value: string; valueEn?: string }>; dimensions?: string; material?: string; date?: string }
+  | { kind: 'link'; linkLabel: string; linkLabelEn?: string; linkHref: string }
   | { kind: 'componentGroup'; items: ContentBlock[] }
   | { kind: 'layoutGroup'; layout: 'column' | 'row' | 'overflow'; items: ContentBlock[]; rowMode?: 'fixedHeight' | 'fixedWidth'; rowHeight?: number }
   | { kind: 'layoutGroup'; layout: 'side'; items: ContentBlock[]; sideItems: ContentBlock[]; sideGap?: number; sideMatchHeight?: boolean; sideAlign?: 'top' | 'bottom' }
@@ -65,7 +69,9 @@ export type Work = {
   slug: string;
   category: string;
   title: string;
+  titleEn?: string;
   type: string;
+  typeEn?: string;
   order: number;
   image?: string;
   imageScale?: number;
@@ -75,6 +81,7 @@ export type Work = {
   dimensions?: string;
   material?: string;
   description?: string;
+  descriptionEn?: string;
   gallery?: Array<string | ContentImage>;
   photographyLightboxEnabled?: boolean;
   photographyIntroWidth?: number;
@@ -84,7 +91,9 @@ export type Work = {
   photographyGallery2Sections?: ContentBlock[];
   articleLanguage?: 'ja' | 'zh';
   seoTitle?: string;
+  seoTitleEn?: string;
   seoDescription?: string;
+  seoDescriptionEn?: string;
 };
 
 export type Category = {
@@ -142,11 +151,14 @@ export type AboutProfile = {
   name: string;
   romanizedName: string;
   portrait: string;
-  facts: Array<{ period: string; text: string }>;
+  facts: Array<{ period: string; periodEn?: string; text: string; textEn?: string }>;
   biographyJa: string[];
+  biographyEn?: string[];
   biographyFontJa?: string;
+  biographyFontEn?: string;
   biographyFontZh?: string;
   biographyStyleJa?: BiographyTextStyle;
+  biographyStyleEn?: BiographyTextStyle;
   biographyStyleZh?: BiographyTextStyle;
   biographyZh: string[];
 };

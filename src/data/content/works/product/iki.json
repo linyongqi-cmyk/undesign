@@ -1,6 +1,7 @@
 {
   "slug": "iki",
   "title": "息",
+  "titleEn": "iki",
   "type": "Installation",
   "image": "images/works/product/iki.webp",
   "category": "product",
@@ -12,6 +13,10 @@
       "text": [
         "昔から人々の生活には、日の出と日没という自然のリズムが深く根付いていた。この体内時計は、呼吸のように無意識に心身のバランスを保つ。太陽の動きとともの明るさの変化、人々はそれに呼応して活動と休息を繰り返す。こうして視覚的に感知する光のリズムと身体の生体リズムが同期し、光の強弱や変化は自然界の周期的な営みの一部として人間の生活に溶け込んでいたのである。この作品は「深呼吸と光の変化をつなげて、現代都市生活の中でも自然な呼吸を思いだせる」という発想から生まれた照明器具です。",
         "インタラクションロジック：マイクが気流の強度 A（しきい値）を検知すると、ライトが点灯し始める。その後、合計3秒間にわたって深い呼吸が続くと、ライトは段階的に1段階目まで明るくなる。合計三回繰り返し、ライトは３階段に明るくなる。段階的に明るくなる過程（3秒間）で深い呼吸が一旦止まると、ライトは暗くなり前の段階に戻る。"
+      ],
+      "textEn": [
+        "Human life has long been rooted in the natural rhythm of sunrise and sunset. Like breathing, this internal clock unconsciously keeps body and mind in balance. People moved between activity and rest in response to shifting daylight, aligning the light they saw with their own biological rhythm so that brightening and dimming felt woven into nature’s cycles. iki is a lighting fixture born from the idea of linking deep breathing to shifting light, helping people reconnect with natural breath amid modern urban life.",
+        "Interaction logic: once the microphone detects airflow above threshold A, the light turns on. Sustaining a deep breath for 3 seconds gradually brightens the fixture to its first level; repeating this three times raises the brightness across three stages. If deep breathing stops during any 3-second ramp, the light dims back to the previous stage."
       ]
     },
     {
@@ -94,7 +99,8 @@
           "image": {
             "src": "images/works/product/s-1129x370-v-fs-webp-fcb2b90e-094c-4db6-80bd-3204e1183998.webp",
             "alt": "",
-            "caption": "△順調な呼吸波形"
+            "caption": "△順調な呼吸波形",
+            "captionEn": "△ Steady breathing waveform"
           },
           "displayWidth": 90,
           "mobile": {
@@ -106,7 +112,8 @@
           "image": {
             "src": "images/works/product/s-1129x370-v-fs-webp-3bedea45-d91b-4d94-bf3b-cc92b6d004f1.webp",
             "alt": "",
-            "caption": "△太陽の軌跡とともの明るさの変化"
+            "caption": "△太陽の軌跡とともの明るさの変化",
+            "captionEn": "△ Shifting brightness along the sun’s path"
           },
           "displayWidth": 90,
           "mobile": {
@@ -118,7 +125,8 @@
           "image": {
             "src": "images/works/product/s-1129x370-v-fs-webp-c0871519-373c-451c-a278-614890fa1900.webp",
             "alt": "",
-            "caption": "△明るさの変化と呼吸波形の重なり"
+            "caption": "△明るさの変化と呼吸波形の重なり",
+            "captionEn": "△ Overlap of brightness curve and breathing waveform"
           },
           "displayWidth": 90,
           "mobile": {

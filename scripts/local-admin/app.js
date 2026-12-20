@@ -32,7 +32,7 @@ const state = {
   createKind: 'work',
   previewHomeCoverIndex: 0,
   homePreviewMode: 'desktop',
-  bioLanguage: 'Ja',
+  bioLanguage: 'En',
 };
 
 let history = null;
@@ -293,7 +293,7 @@ function renderEditor() {
   if (state.section === 'about') {
     const profile = state.drafts.about;
     tools.insertAdjacentHTML('beforeend', `<section class="admin-section-tools about-tools"><h2>个人介绍</h2><button class="canvas-add" type="button" data-action="add-fact">＋ 添加经历</button><h2>正文样式</h2>
-      <label class="canvas-field"><span>预览语言</span><select id="about-preview-language"><option value="Ja" ${state.bioLanguage === 'Ja' ? 'selected' : ''}>日文</option><option value="Zh" ${state.bioLanguage === 'Zh' ? 'selected' : ''}>中文</option></select></label>
+      <label class="canvas-field"><span>预览语言</span><select id="about-preview-language"><option value="En" ${state.bioLanguage === 'En' ? 'selected' : ''}>英文</option><option value="Ja" ${state.bioLanguage === 'Ja' ? 'selected' : ''}>日文</option><option value="Zh" ${state.bioLanguage === 'Zh' ? 'selected' : ''}>中文</option></select></label>
       <div id="biography-style-fields"></div>
     </section>`);
     const language = state.bioLanguage;
@@ -305,7 +305,7 @@ function renderEditor() {
       type: 'paragraph',
       style: {
         ...profile[styleKey],
-        fontFamily: profile[fontKey] || (language === 'Ja' ? 'Noto Sans JP' : 'Noto Sans SC'),
+        fontFamily: profile[fontKey] || (language === 'Zh' ? 'IBM Plex Sans SC' : language === 'Ja' ? 'IBM Plex Sans JP' : 'IBM Plex Sans'),
       },
       onStyleChange: (key, value) => {
         if (key === 'fontFamily') profile[fontKey] = value;
@@ -1135,7 +1135,7 @@ function beginCanvasEdit(field) {
   if (!field || field.isContentEditable) return;
   field.contentEditable = field.dataset.bioCopy ? 'true' : 'plaintext-only';
   if (field.dataset.bioCopy) {
-    writeEditorParagraphs(field, state.drafts.about[field.dataset.bioCopy]);
+    writeEditorParagraphs(field, state.drafts.about[field.dataset.bioCopy] || []);
     field.addEventListener('paste', pasteEditorText);
     focusParagraphEditor(field);
   } else {

@@ -1,6 +1,7 @@
 {
   "slug": "2504-lou",
   "title": "#.2504　樓-記号の分析と応用",
+  "titleEn": "#.2504　Lou: Analysis and Application of Signs",
   "type": "Research",
   "category": "research",
   "order": 5,
@@ -10,6 +11,10 @@
       "text": [
         "セミオーシス（記号過程）は意味が生成される動的なプロセスである。\n一つの記号が、その対象との関係を通じて、解釈者の心の中に新たな記号・解釈項を生み出す。\nそして、この「解釈項」自体が次の記号表現となり、\nさらなる解釈項を生み出すという、無限の連鎖反応のこと。",
         "記号の三分類は記号とその対象との関係性に基づく三つの分類法。\nIconは記号がその対象と「類似」している関係。\nIndexは記号がその対象と物理的に「因果関係」にある関係。\nSymbolは記号とその対象との関係が「慣習・約束事」によって成立している関係。"
+      ],
+      "textEn": [
+        "Semiosis is the dynamic process through which meaning is generated.\nThrough its relationship to its object, a sign produces a new sign, an interpretant, in the mind of the interpreter.\nThat interpretant then becomes a new sign in its own right,\ngenerating further interpretants in an endless chain reaction.",
+        "The trichotomy of signs classifies signs into three categories based on their relationship to their object.\nAn Icon relates to its object through resemblance.\nAn Index relates to its object through a direct physical or causal connection.\nA Symbol relates to its object through convention or shared agreement."
       ]
     },
     {

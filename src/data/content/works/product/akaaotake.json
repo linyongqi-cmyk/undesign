@@ -1,6 +1,7 @@
 {
   "slug": "akaaotake",
   "title": "赤と青と竹",
+  "titleEn": "Red, Blue, and Bamboo",
   "type": "Storage",
   "image": "images/works/product/dsc-1107-post.webp",
   "category": "product",
@@ -11,6 +12,9 @@
       "kind": "paragraph",
       "text": [
         "この洋服掛けは、直線と色彩の調和を追求するデ・ステイルの思想に基づき、直線と原色による純粋な秩序を竹という有機的な素材で具現化したものである。幾何学的な美しさと有機的な自然素材が共存するデザインを目指した。"
+      ],
+      "textEn": [
+        "Rooted in the De Stijl pursuit of harmony between straight lines and primary colors, this coat rack translates strict geometric order into bamboo, an organic natural material. The design brings geometric clarity and natural warmth into quiet coexistence."
       ]
     },
     {
@@ -34,6 +38,9 @@
       "kind": "note",
       "text": [
         "2023年第七回”龍韵杯”国際竹木プロダクトデザインコンテスト入選"
+      ],
+      "textEn": [
+        "Selected entry, 7th “Longyun Cup” International Bamboo & Wood Product Design Competition (2023)"
       ]
     }
   ],

@@ -1,7 +1,9 @@
 {
   "slug": "crossing-mirror",
   "title": "交差点の凸面鏡",
+  "titleEn": "Convex Mirrors at Intersections",
   "type": "日本千葉県千葉市、2025.11",
+  "typeEn": "Chiba, Japan, 2025.11",
   "image": "images/works/photography/crossing-mirror.webp",
   "category": "photography",
   "order": 1,
@@ -11,6 +13,9 @@
       "kind": "paragraph",
       "text": [
         "街を歩く中で、交差点に設置された凸面鏡に目が留まった。\nそれらは視界を広げるための装置であると同時に、空間の比率や方向を変化させる。\n私は鏡に映り込んだ街の風景を継続的に撮影し、反射によって生まれる画面そのものに注目した。\nこれらの写真は、装置によって変えられた一つの見え方を記録している。"
+      ],
+      "textEn": [
+        "Walking through the city, my eyes caught the convex mirrors installed at street intersections.\nMeant to widen a driver’s field of view, they also warp spatial proportions and direction.\nI photographed the streetscapes reflected inside these mirrors continuously, focusing on the framed images created by reflection itself.\nThese photographs record one way of seeing, reshaped by an everyday device."
       ]
     },
     {

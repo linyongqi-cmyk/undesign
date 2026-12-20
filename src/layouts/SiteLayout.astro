@@ -3,22 +3,33 @@ import '../styles/global.css';
 import { ClientRouter, fade } from 'astro:transitions';
 import SiteNavigation from '../components/SiteNavigation.astro';
 import { getCategories, getSiteSettings } from '../lib/content';
-import type { Category, SiteSettings } from '../lib/content/types';
+import { localeAlternatePaths, localeRouteBase, normalizeLocale } from '../lib/content/locale.js';
+import { uiCopy } from '../lib/content/ui-copy.js';
+import type { Category, Locale, SiteSettings } from '../lib/content/types';
 
 interface Props {
   title?: string;
   active?: string;
+  locale?: Locale;
   description?: string;
   ogImage?: string;
   navCategories?: Category[];
   siteSettings?: SiteSettings;
+  includeChineseFont?: boolean;
 }
 
-const { title = 'LIN YONGQI', active = 'home', description, ogImage, navCategories, siteSettings: providedSiteSettings } = Astro.props;
+const { title = 'LIN YONGQI', active = 'home', locale: rawLocale = 'en', description, ogImage, navCategories, siteSettings: providedSiteSettings, includeChineseFont = false } = Astro.props;
+const locale = normalizeLocale(rawLocale) as Locale;
+const copy = uiCopy(locale);
 const base = import.meta.env.BASE_URL;
+const routeBase = localeRouteBase(base, locale);
+const { enPath, jaPath } = localeAlternatePaths(Astro.url.pathname, base);
 const sections = navCategories ?? getCategories();
 const siteSettings = providedSiteSettings ?? getSiteSettings();
+const metaDescription = description || (locale === 'ja' ? copy.siteDescription : (siteSettings.description || copy.siteDescription));
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefined;
+const enAlternate = Astro.site ? new URL(enPath, Astro.site) : undefined;
+const jaAlternate = Astro.site ? new URL(jaPath, Astro.site) : undefined;
 const websiteSchema = active === 'home' && canonical ? {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
@@ -37,7 +48,7 @@ const personSchema = canonical ? {
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={locale}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -45,33 +56,37 @@ const personSchema = canonical ? {
       <link rel="icon" href={base + siteSettings.favicon.replace(/^\/+/, '')} data-adaptive-favicon={siteSettings.adaptiveFavicon === false ? undefined : ''} />
     )}
     {canonical && <link rel="canonical" href={canonical.href} />}
+    {enAlternate && <link rel="alternate" hreflang="en" href={enAlternate.href} />}
+    {jaAlternate && <link rel="alternate" hreflang="ja" href={jaAlternate.href} />}
+    {enAlternate && <link rel="alternate" hreflang="x-default" href={enAlternate.href} />}
     {websiteSchema && <script type="application/ld+json" set:html={JSON.stringify(websiteSchema)} />}
     {personSchema && <script type="application/ld+json" set:html={JSON.stringify(personSchema)} />}
     {active !== 'home' && <meta name="theme-color" content="#fbfbfa" />}
-    <meta name="description" content={description ?? siteSettings.description ?? 'Portfolio of Lin Yongqi — product, furniture, research and visual design.'} />
+    <meta name="description" content={metaDescription} />
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content={copy.ogLocale} />
     <meta property="og:title" content={`${title} — ${siteSettings.siteTitle || 'LIN YONGQI'}`} />
-    <meta property="og:description" content={description ?? siteSettings.description ?? 'Portfolio of Lin Yongqi — product, furniture, research and visual design.'} />
+    <meta property="og:description" content={metaDescription} />
     <meta property="og:image" content={(() => { const img = (ogImage || 'images/brand/og-image.jpg').replace(/^\/+/, ''); return Astro.site ? new URL(`${base}${img}`, Astro.site).href : `${base}${img}`; })()} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content={(() => { const img = (ogImage || 'images/brand/og-image.jpg').replace(/^\/+/, ''); return Astro.site ? new URL(`${base}${img}`, Astro.site).href : `${base}${img}`; })()} />
     {canonical && <meta property="og:url" content={canonical.href} />}
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Noto+Sans+JP:wght@300;400;600&family=Noto+Sans+SC:wght@300;400&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href={`${base}fonts/plex/en.css`} />
+    <link rel="stylesheet" href={`${base}fonts/plex/jp.css`} />
+    {includeChineseFont && <link rel="stylesheet" href={`${base}fonts/plex/sc.css`} />}
     <ClientRouter />
     <title translate="no">{siteSettings.siteTitle || 'LIN YONGQI'}</title>
   </head>
   <body class:list={{ 'home-layout': active === 'home' }}>
     <header class="mobile-topbar">
-      <button class="mobile-menu-toggle" type="button" aria-expanded="false" aria-controls="site-navigation" aria-label="Open menu">
+      <button class="mobile-menu-toggle" type="button" aria-expanded="false" aria-controls="site-navigation" aria-label={copy.openMenu}>
         <span></span><span></span><span></span>
       </button>
-      <a class="mobile-topbar-brand" href={base} aria-label="Home" translate="no">
+      <a class="mobile-topbar-brand" href={routeBase} aria-label={copy.homeAria} translate="no">
         <img src={`${base}images/brand/logo.svg`} alt={siteSettings.siteTitle || 'LIN YONGQI'} width="196" height="87" />
       </a>
     </header>
-    <SiteNavigation active={active} sections={sections} base={base} routeBase={base} showAdminEntry={import.meta.env.DEV} />
+    <SiteNavigation active={active} sections={sections} base={base} routeBase={routeBase} locale={locale} enHref={enPath} jaHref={jaPath} showAdminEntry={import.meta.env.DEV} />
     <main class="site-main" transition:animate={fade({ duration: '350ms' })}><slot /></main>
     <script>
       import { bindImageHover } from '../lib/content/image-hover-preview.js';
@@ -112,7 +127,11 @@ const personSchema = canonical ? {
   if (import.meta.hot) {
     import.meta.hot.on('portfolio:content-update', ({ paths }: { paths: string[] }) => {
       const current = location.pathname.replace(/\/index\.html$/, '/').replace(/\/?$/, '/');
-      if (paths.some((path) => path.replace(/\/index\.html$/, '/') === current)) location.reload();
+      const unprefixed = current.replace(/^\/ja(?=\/)/, '') || '/';
+      if (paths.some((path) => {
+        const normalized = path.replace(/\/index\.html$/, '/');
+        return normalized === current || normalized === unprefixed;
+      })) location.reload();
     });
   }
 </script>

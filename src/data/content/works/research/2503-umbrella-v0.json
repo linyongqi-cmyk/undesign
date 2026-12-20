@@ -1,6 +1,7 @@
 {
   "slug": "2503-umbrella-v0",
   "title": "#.2503　忘れられた傘_v0",
+  "titleEn": "#.2503　Forgotten Umbrellas_v0",
   "type": "Observation",
   "category": "research",
   "order": 6,
@@ -12,6 +13,12 @@
         "この観察を通じて、現代における人とモノの関係性や、都市風景に潜む微細なドラマを再提示することを試みる。",
         "本プロジェクトでは、傘が発見された「場所」と、その時の「置かれ方／状態」に着目し、観察対象を分類している。同じ傘であっても、どこに置かれ、どのように忘れられていたかによって、そこに刻まれる意味は大きく異なる。つまり分類とは、傘そのものの違いを分ける作業ではなく、都市空間と人間の行動が生み出した「忘却のパターン」を読み取る試みである。",
         "現在までに観察された傘は、主に四つのタイプに整理できる。それぞれは、移動の途中で生まれる一瞬の油断、身体動作から切り離された記憶、役割を失った物体の漂流、そして半公共空間における曖昧な滞留といった、異なる都市のリズムを映し出している。分類された傘たちは、日常の背後に潜む無意識の行動を可視化し、都市が持つ小さな物語を静かに語り始める。"
+      ],
+      "textEn": [
+        "In Japan’s rainy, four-season climate, an umbrella is an indispensable everyday tool. Clear vinyl umbrellas in particular are inexpensive and sold everywhere, flooding city streets like disposable goods. People even joke that the moment you buy one, it becomes shared public property. Having rarely been in the habit of carrying an umbrella, especially a full-length one, I found myself strongly drawn to the umbrellas left behind across Japanese cities, quietly blending into the streetscape. This distinctive relationship between people and umbrellas in Japan prompted me to begin this observation. Here, I collect, document, and name these overlooked objects. More than lost items, forgotten umbrellas are traces inscribed with their owners’ unconscious habits and urban memory.",
+        "Through this observation, I examine contemporary relationships between people and objects, surfacing the quiet dramas hidden inside everyday cityscapes.",
+        "This project classifies each umbrella by the place where it was found and the posture or condition in which it was left. Even with identical umbrellas, where and how one is abandoned completely alters the meaning inscribed upon it. Classification here is not about sorting differences between umbrellas themselves, but about reading the patterns of forgetting produced where urban space meets human behavior.",
+        "The umbrellas observed so far fall into four main types. Each reflects a distinct urban rhythm: a brief lapse of attention in transit, memory detached from bodily motion, an object drifting after losing its purpose, and ambiguous lingering inside semi-public space. Grouped together, these umbrellas make unconscious everyday habits visible and quietly tell small stories of the city."
       ]
     },
     {
@@ -24,6 +31,7 @@
             "src": "images/works/photography/img-5917.webp",
             "alt": "",
             "caption": "トイレタイプ",
+            "captionEn": "Restroom Type",
             "hoverZoom": {
               "enabled": true,
               "scale": 2,
@@ -37,6 +45,7 @@
             "src": "images/works/photography/img-6838.webp",
             "alt": "",
             "caption": "ゴミタイプ",
+            "captionEn": "Trash Type",
             "hoverZoom": {
               "enabled": true,
               "scale": 2,
@@ -50,6 +59,7 @@
             "src": "images/works/photography/img-6079.webp",
             "alt": "",
             "caption": "駐車場タイプ",
+            "captionEn": "Parking Lot Type",
             "hoverZoom": {
               "enabled": true,
               "scale": 2,
@@ -63,6 +73,7 @@
             "src": "images/works/photography/img-6220.webp",
             "alt": "",
             "caption": "手すりタイプ",
+            "captionEn": "Railing Type",
             "hoverZoom": {
               "enabled": true,
               "scale": 2,
@@ -82,11 +93,15 @@
       "kind": "note",
       "text": [
         "参考する方法と資料\n「１」.　赤瀬川原平 & 藤森照信 (1993) 『路上観察学入門』 筑摩書房.\n「２」.　赤瀬川原平 (1987) 『超芸術トマソン』 筑摩書房."
+      ],
+      "textEn": [
+        "Reference methods and literature\n[1] Genpei Akasegawa & Terunobu Fujimori (1993), Rojo Kansatsugaku Nyumon (Introduction to Street Observation Studies), Chikuma Shobo.\n[2] Genpei Akasegawa (1987), Chogeijutsu Tomason (Hyperart Thomasson), Chikuma Shobo."
       ]
     },
     {
       "kind": "internalLink",
       "text": "詳しい写真はこちらです。",
+      "textEn": "View the full photograph archive: Forgotten Umbrellas",
       "category": "photography",
       "workSlug": "forgotten-umbrella"
     }

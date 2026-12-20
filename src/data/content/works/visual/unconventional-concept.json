@@ -11,6 +11,9 @@
       "kind": "paragraph",
       "text": [
         "フラクタルは自然の指紋であり、時間というキャンバスの上に、終わりのない反復と変化を刻み続けている。\n本作品は「フラクタル幾何学」を基盤とし、パラメトリックデザインなどの技術手法を組み合わせて制作したものである。フラクタルとは自然から導き出された数学的法則であり、単純なルールが無限の再帰を通して、美しさと神秘を立ち上がらせる。湿地の森をゆっくりと這う粘菌、青い海の奥でクマノミが暮らすサンゴ、都市計画のように整然と広がる細胞の配置――それらはすべて、自然が静かに綴る詩篇である。\n私は考えた。この神秘を、どのように日常へ取り込むことができるのだろうか。"
+      ],
+      "textEn": [
+        "Fractals are nature’s fingerprints, inscribing endless repetition and variation across the canvas of time.\nBuilt on fractal geometry and parametric design methods, this project translates mathematical laws observed in nature into furniture forms. Through infinite recursion, elementary rules give rise to quiet beauty and mystery: slime molds creeping across a damp forest floor, coral reefs sheltering clownfish in deep blue seas, and cellular grids expanding with the order of an urban plan. All of these are silent poems written by nature.\nI began by asking how this quiet mystery might enter everyday life."
       ]
     },
     {
@@ -29,18 +32,21 @@
     {
       "kind": "internalLink",
       "text": "3Dプリントによる実物化作品「Myxomycetes chair」はこちらです。",
+      "textEn": "View the 3D-printed physical piece: Myxomycetes Chair",
       "category": "product",
       "workSlug": "myxomycetes-chair"
     },
     {
       "kind": "internalLink",
       "text": "シリーズ作品「UNCONVENTIONAL」のアニメーションはこちらです。",
+      "textEn": "Watch the UNCONVENTIONAL animation",
       "category": "visual",
       "workSlug": "unconventional-animation"
     },
     {
       "kind": "internalLink",
       "text": "フラクタル幾何学に関する研究はこちらです。「Fractal & Furniture」（2022.05）",
+      "textEn": "Read the fractal geometry research: “Fractal & Furniture” (2022.05)",
       "category": "research",
       "workSlug": "2205-fractal"
     }
@@ -93,6 +99,7 @@
           "linkText": "Reference: WIRED — Slime Molds Remember, But Do They Learn?",
           "href": "https://www.wired.com/story/slime-molds-rememberbut-do-they-learn/",
           "caption": "コンセプト：粘菌\n粘菌はカビに似た生物群であり、多くのデザイナーを凌駕するほどの優れた経路計画能力を持っている。食べ物を探す際、最適なルートを正確に見つけ出すことができる。",
+          "captionEn": "Concept: Slime Mold\nSlime molds (Myxomycetes) are mold-like organisms whose path-finding efficiency rivals that of human designers. When foraging for food, they trace optimal routes with remarkable accuracy.",
           "displayWidth": 75,
           "mobile": {
             "hidden": true
@@ -147,8 +154,10 @@
             "src": "images/works/visual/joan-li-vhd6zjotczo-unsplash.webp",
             "alt": "",
             "caption": "コンセプト：珊瑚\nサンゴは、サンゴ虫が分泌する石灰質の骨格が集まり、樹枝のような形状を形成する生物である。一般的に、サンゴは基部で束を作りながら成長し、上に向かって分岐していく。この成長パターンは、樹木の枝分かれと類似している。",
+            "captionEn": "Concept: Coral\nCoral forms tree-like branches from calcareous skeletons secreted by coral polyps. Growing upward in clustered stems from a shared base, its branching pattern closely mirrors that of trees.",
             "linkLabel": {
               "text": "ー Unsplash.com, by: Joan Li",
+              "textEn": "Unsplash.com, by Joan Li",
               "href": "https://unsplash.com/photos/a-coral-reef-under-water-VHd6ZjOTCzo",
               "newTab": true
             },
@@ -209,8 +218,10 @@
             "src": "images/works/visual/clay-banks-mybmp8pw4uq-unsplash.webp",
             "alt": "",
             "caption": "コンセプト：細胞\nVoronoi（ボロノイ）分割は、隣接する点を結ぶ線分の垂直二等分線を用いて構成される連続多角形の集合である。自然界では、葉脈の微細構造、トンボの羽、植物細胞の分布などが、このVoronoi分割に似た網目構造をしている。そのため、Voronoi分割は「細胞パターン」とも呼ばれることがある。",
+            "captionEn": "Concept: Cells\nVoronoi tessellation divides a plane into contiguous polygons formed by the perpendicular bisectors of lines joining neighboring points. In nature, leaf venation, dragonfly wings, and plant cell arrangements exhibit similar mesh geometries, which is why Voronoi tessellation is also known as a cellular pattern.",
             "linkLabel": {
               "text": "ー Unsplash.com, by: Clay Banks",
+              "textEn": "Unsplash.com, by Clay Banks",
               "href": "https://unsplash.com/ja/%E5%86%99%E7%9C%9F/%E6%B0%B4%E6%BB%B4%E3%81%8C%E4%B9%97%E3%81%A3%E3%81%9F%E7%B7%91%E3%81%AE%E8%91%89%E3%81%AE%E3%82%AF%E3%83%AD%E3%83%BC%E3%82%BA%E3%82%A2%E3%83%83%E3%83%97-mYBMP8pW4uQ",
               "newTab": true
             }

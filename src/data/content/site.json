@@ -55,7 +55,7 @@
   "randomHomeCover": true,
   "typography": {
     "paragraph": {
-      "fontFamily": "noto-sans-jp",
+      "fontFamily": "ibm-plex-sans-jp",
       "fontSize": 14,
       "mobileFontSize": 14,
       "fontWeight": 300,
@@ -75,7 +75,7 @@
       "paddingLeft": 0
     },
     "note": {
-      "fontFamily": "noto-sans-jp",
+      "fontFamily": "ibm-plex-sans-jp",
       "fontSize": 12,
       "mobileFontSize": 12,
       "fontWeight": "100",
@@ -95,7 +95,7 @@
       "paddingLeft": 0
     },
     "specifications": {
-      "fontFamily": "noto-sans-jp",
+      "fontFamily": "ibm-plex-sans-jp",
       "fontSize": 14,
       "mobileFontSize": 14,
       "fontWeight": 300,
@@ -115,7 +115,7 @@
       "paddingLeft": 0
     },
     "internalLink": {
-      "fontFamily": "noto-sans-jp",
+      "fontFamily": "ibm-plex-sans-jp",
       "fontSize": 12,
       "mobileFontSize": 12,
       "fontWeight": "100",
@@ -135,7 +135,7 @@
       "paddingLeft": 0
     },
     "externalLink": {
-      "fontFamily": "noto-sans-jp",
+      "fontFamily": "ibm-plex-sans-jp",
       "fontSize": 12,
       "mobileFontSize": 12,
       "fontWeight": "100",
@@ -155,7 +155,7 @@
       "paddingLeft": 0
     },
     "subheading": {
-      "fontFamily": "noto-sans-jp",
+      "fontFamily": "ibm-plex-sans-jp",
       "fontSize": 14,
       "mobileFontSize": 14,
       "fontWeight": "500",

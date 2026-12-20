@@ -1,6 +1,7 @@
 {
   "slug": "2509-hit",
   "title": "#.2509　叩く",
+  "titleEn": "#.2509　Patting",
   "type": "Research",
   "category": "research",
   "order": 3,
@@ -21,6 +22,6 @@
   "template": "articleReading",
   "seoTitle": "",
   "seoDescription": "",
-  "articleLanguage": "zh",
+  "articleLanguage": "ja",
   "gallery": []
 }

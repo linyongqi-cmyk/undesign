@@ -5,8 +5,16 @@ import { imageLinkLabel } from '../../lib/content/media-caption.js';
 
 import { getSiteSettings } from '../../lib/content';
 import { mediaCaptionStyle } from '../../lib/content/media-caption-style.js';
-const linkStyle = mediaCaptionStyle(getSiteSettings().typography?.externalLink);
-const { image } = Astro.props;
+import type { Locale } from '../../lib/content/types';
+
+interface Props {
+  image: unknown;
+  locale?: Locale;
+  research?: boolean;
+}
+
+const { image, locale = 'en' } = Astro.props;
+const linkStyle = mediaCaptionStyle(getSiteSettings().typography?.externalLink, locale === 'en' ? 'en' : '');
 const label = imageLinkLabel(image);
 ---
 {label && (

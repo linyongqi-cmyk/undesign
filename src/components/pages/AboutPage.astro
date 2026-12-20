@@ -1,0 +1,75 @@
+---
+import { biographyTextStyle } from '../../lib/content/biography-style.js';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { getAboutProfile } from '../../lib/content';
+import { imageSrc } from '../../lib/content/images';
+import { localizeAbout, normalizeLocale } from '../../lib/content/locale.js';
+import { thumbnailMetadata } from '../../lib/content/thumbnail-metadata.ts';
+import { uiCopy } from '../../lib/content/ui-copy.js';
+import type { AboutProfile, Locale } from '../../lib/content/types';
+
+interface Props {
+  locale?: Locale;
+}
+
+const locale = normalizeLocale(Astro.props.locale) as Locale;
+const copy = uiCopy(locale);
+const base = import.meta.env.BASE_URL;
+const profile = localizeAbout(getAboutProfile(), locale) as AboutProfile;
+const portraitSize = await thumbnailMetadata(profile.portrait);
+const englishOnly = locale === 'en';
+const englishBio: string[] = profile.biographyEn || [];
+---
+
+<SiteLayout active="about" title={copy.aboutTitle} locale={locale} includeChineseFont={!englishOnly}>
+  <section class="about-page">
+    <figure class="portrait"><img src={imageSrc(profile.portrait, base)} alt={`Portrait of ${profile.romanizedName}`} width={portraitSize.width} height={portraitSize.height} /></figure>
+    <div class="about-content">
+      <header class="about-profile">
+        {englishOnly
+          ? <h1 translate="no">{profile.romanizedName}</h1>
+          : <h1>{profile.name} <span translate="no">{profile.romanizedName}</span></h1>}
+        <dl>
+          {profile.facts.map((fact) => <div><dt>{fact.period}</dt><dd>{fact.text}</dd></div>)}
+        </dl>
+      </header>
+      {englishOnly ? (
+        <div class="bio-copy" data-bio="en" lang="en" style={biographyTextStyle(profile, 'En')}>
+          {englishBio.map((paragraph) => <p>{paragraph}</p>)}
+        </div>
+      ) : (
+        <>
+          <div class="language-switch" role="group" aria-label="Biography language">
+            <button class="is-active" type="button" data-bio-lang="ja">Japanese</button>
+            <button type="button" data-bio-lang="zh">Chinese</button>
+          </div>
+          <div class="bio-copy" data-bio="ja" lang="ja" style={biographyTextStyle(profile, 'Ja')}>
+            {profile.biographyJa.map((paragraph) => <p>{paragraph}</p>)}
+          </div>
+          <div class="bio-copy" data-bio="zh" lang="zh" style={biographyTextStyle(profile, 'Zh')} hidden>
+            {profile.biographyZh.map((paragraph) => <p>{paragraph}</p>)}
+          </div>
+        </>
+      )}
+    </div>
+  </section>
+  {!englishOnly && (
+    <script>
+      function bindAboutLanguageSwitch() {
+        const buttons = document.querySelectorAll<HTMLButtonElement>('[data-bio-lang]');
+        const blocks = document.querySelectorAll<HTMLElement>('[data-bio]');
+        buttons.forEach((button) => {
+          if (button.dataset.bioBound === 'true') return;
+          button.dataset.bioBound = 'true';
+          button.addEventListener('click', () => {
+            const lang = button.dataset.bioLang;
+            buttons.forEach((item) => item.classList.toggle('is-active', item === button));
+            blocks.forEach((block) => { block.hidden = block.dataset.bio !== lang; });
+          });
+        });
+      }
+      bindAboutLanguageSwitch();
+      document.addEventListener('astro:page-load', bindAboutLanguageSwitch);
+    </script>
+  )}
+</SiteLayout>

@@ -316,6 +316,7 @@ function validateUniformCrop(images, message) {
 
 function validateMediaCaption(value, label) {
   validateText(value?.caption, label, { optional: true });
+  validateText(value?.captionEn, `${label} (English)`, { optional: true });
   if (value?.captionSettings === undefined) return;
   const settings = value.captionSettings;
   if (!settings || typeof settings !== 'object' || Array.isArray(settings)
@@ -333,6 +334,7 @@ function validateImageLinkLabel(image) {
     || typeof value.newTab !== 'boolean' || typeof value.href !== 'string' || !value.href) {
     throw new Error('图片链接文字不完整。');
   }
+  validateText(value.textEn, '图片英文链接文字', { optional: true });
   validateExternalUrl(value.href, '图片链接');
 }
 
@@ -340,7 +342,9 @@ function validateContentImage(rootDir, image, expectedFolders) {
   if (!image || typeof image !== 'object' || Array.isArray(image)) throw new Error('Image details are incomplete.');
   validateImage(rootDir, image.src, expectedFolders, { optional: true });
   validateText(image.alt, 'Image alt text', { optional: true });
+  validateText(image.altEn, 'Image alt text (English)', { optional: true });
   validateText(image.photographyDescription, 'Photography description', { optional: true });
+  validateText(image.photographyDescriptionEn, 'Photography description (English)', { optional: true });
   validateMediaCaption(image, 'Image caption');
   validateImageLinkLabel(image);
   validateCrop(image);
@@ -397,8 +401,14 @@ function validateWorkBlock(rootDir, categorySlug, block, view) {
     }
     return;
   }
-  if (['richText', 'paragraph', 'note'].includes(block.kind)) validateParagraphs(block.text, 'Paragraph content');
-  if (block.kind === 'subheading') validateText(block.text || '', '正文小标题');
+  if (['richText', 'paragraph', 'note'].includes(block.kind)) {
+    validateParagraphs(block.text, 'Paragraph content');
+    if (block.textEn !== undefined) validateParagraphs(block.textEn, 'English paragraph content');
+  }
+  if (block.kind === 'subheading') {
+    validateText(block.text || '', '正文小标题');
+    validateText(block.textEn, 'English subheading', { optional: true });
+  }
   if (block.kind === 'imageWithCaption') {
     if (!block.image || typeof block.image !== 'object') throw new Error('Image block details are incomplete.');
     validateContentImage(rootDir, block.image, 'images/works');
@@ -416,7 +426,9 @@ function validateWorkBlock(rootDir, categorySlug, block, view) {
   }
   if (block.kind === 'sourceCard') {
     validateText(block.text, '来源说明');
+    validateText(block.textEn, 'English source note', { optional: true });
     validateText(block.linkText, '出典链接显示文字', { optional: true });
+    validateText(block.linkTextEn, 'English source link text', { optional: true });
     validateExternalUrl(block.href, '免责声明链接');
     validateMediaCaption(block, 'Source card caption');
   }
@@ -453,7 +465,7 @@ function validateWorkBlock(rootDir, categorySlug, block, view) {
         if (parsed.protocol !== 'https:' || !['youtube.com', 'youtu.be', 'bilibili.com', 'b23.tv'].some((domain) => host === domain || host.endsWith(`.${domain}`))) throw new Error('只支持 YouTube 和 Bilibili 视频链接。');
         validateMediaCaption(item, 'Video caption');
       }
-      if (item.kind === 'sourceCard') { validateText(item.text, '来源说明'); validateText(item.linkText, '出典链接显示文字', { optional: true }); validateExternalUrl(item.href, '免责声明链接'); validateMediaCaption(item, 'Source card caption'); }
+      if (item.kind === 'sourceCard') { validateText(item.text, '来源说明'); validateText(item.textEn, 'English source note', { optional: true }); validateText(item.linkText, '出典链接显示文字', { optional: true }); validateText(item.linkTextEn, 'English source link text', { optional: true }); validateExternalUrl(item.href, '免责声明链接'); validateMediaCaption(item, 'Source card caption'); }
       if (item.kind === 'imageCarousel') validateMediaCaption(item, 'Carousel caption');
     }
   }
@@ -508,13 +520,19 @@ function validateWorkBlock(rootDir, categorySlug, block, view) {
     if (!Array.isArray(block.items)) throw new Error('Wide media needs an image list.');
     for (const image of block.items) validateContentImage(rootDir, image, 'images/works');
     validateText(block.caption, 'Wide media caption', { optional: true });
+    validateText(block.captionEn, 'English wide media caption', { optional: true });
   }
-  if (block.kind === 'quote') validateText(block.quote, 'Quote');
+  if (block.kind === 'quote') {
+    validateText(block.quote, 'Quote');
+    validateText(block.quoteEn, 'English quote', { optional: true });
+  }
   if (block.kind === 'specifications') {
     if (block.items !== undefined && (!Array.isArray(block.items) || block.items.some((item) => !item || typeof item !== 'object' || Array.isArray(item)))) throw new Error('Work parameters must be a list of editable label and value rows.');
     for (const item of block.items || []) {
       validateText(item.label, 'Parameter label');
+      validateText(item.labelEn, 'English parameter label', { optional: true });
       validateText(item.value, 'Parameter value');
+      validateText(item.valueEn, 'English parameter value', { optional: true });
     }
     validateText(block.dimensions, 'Dimensions', { optional: true });
     validateText(block.material, 'Material', { optional: true });
@@ -522,6 +540,7 @@ function validateWorkBlock(rootDir, categorySlug, block, view) {
   }
   if (block.kind === 'link') {
     validateText(block.linkLabel, 'Link text');
+    validateText(block.linkLabelEn, 'English link text', { optional: true });
     validateText(block.linkHref, 'Link address');
     if (!(block.linkHref.startsWith('/') && !block.linkHref.startsWith('//') || block.linkHref.startsWith('https://'))) throw new Error('Links must use an internal path or HTTPS address.');
     if (block.linkHref.startsWith('/') && !block.linkHref.startsWith('//')) {
@@ -541,6 +560,7 @@ function validateWorkBlock(rootDir, categorySlug, block, view) {
   }
   if (block.kind === 'internalLink') {
     validateText(block.text, 'Link text');
+    validateText(block.textEn, 'English link text', { optional: true });
     if (['@home', '@about', '@contact'].includes(block.category)) return;
     const categories = view?.categories || readJson(path.join(rootDir, CONTENT_ROOT, 'categories.json'));
     const targetCategory = categories.find((item) => item.slug === block.category);
@@ -553,6 +573,7 @@ function validateWorkBlock(rootDir, categorySlug, block, view) {
   }
   if (block.kind === 'externalLink') {
     validateText(block.text, 'Link text');
+    validateText(block.textEn, 'English link text', { optional: true });
     validateText(block.href, 'Link address');
     if (!/^https:\/\//i.test(block.href)) throw new Error('External links must use HTTPS.');
     if (block.newTab !== undefined && typeof block.newTab !== 'boolean') throw new Error('External link tab behavior is invalid.');
@@ -649,10 +670,14 @@ function validateRecord(rootDir, section, segments, record, view) {
     for (const fact of record.facts) {
       if (!fact || typeof fact !== 'object') throw new Error('Experience entries are incomplete.');
       validateText(fact.period, 'Experience date', { optional: true });
+      validateText(fact.periodEn, 'English experience date', { optional: true });
       validateText(fact.text, 'Experience description', { optional: true });
+      validateText(fact.textEn, 'English experience description', { optional: true });
     }
     validateParagraphs(record.biographyJa, 'Japanese biography');
+    if (record.biographyEn !== undefined) validateParagraphs(record.biographyEn, 'English biography');
     validateParagraphs(record.biographyZh, 'Chinese biography');
+    validateText(record.biographyFontEn, 'English biography font', { optional: true });
   } else if (section === 'contact') {
     if (!record.instagram || !record.email || !record.wechat) throw new Error('Contact fields cannot be empty.');
     validateText(record.instagram, 'Instagram username');
@@ -691,7 +716,12 @@ function validateRecord(rootDir, section, segments, record, view) {
       if (typeof image === 'string') validateImage(rootDir, image, 'images/works', { optional: true });
       else validateContentImage(rootDir, image, 'images/works');
     }
+    validateText(record.titleEn, 'English title', { optional: true });
+    validateText(record.typeEn, 'English type', { optional: true });
     validateText(record.description, 'Work description', { optional: true });
+    validateText(record.descriptionEn, 'English work description', { optional: true });
+    validateText(record.seoTitleEn, 'English SEO title', { optional: true });
+    validateText(record.seoDescriptionEn, 'English SEO description', { optional: true });
     for (const [field, blocks] of Object.entries({
       sections: record.sections,
       leftSections: record.leftSections || [],
