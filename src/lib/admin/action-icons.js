@@ -19,6 +19,7 @@ export const adminActionPaths = {
   zoomIn: 'M11 3a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm10 18-4.35-4.35M11 8v6m-3-3h6',
   link: 'M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2M8 12h8',
   caption: 'M16 5H3m8 7H3m13 7H3m15-10v6m3-3h-6',
+  play: 'M6 3l14 9-14 9V3z',
   save: 'M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7M7 3v4a1 1 0 0 0 1 1h7',
   close: 'M18 6 6 18M6 6l12 12',
 };

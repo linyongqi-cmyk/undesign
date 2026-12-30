@@ -35,7 +35,7 @@ export type ContentImage = {
 export type SourceCard = { kind: 'sourceCard'; text: string; textEn?: string; linkText?: string; linkTextEn?: string; href?: string; caption?: string; captionEn?: string; captionSettings?: MediaCaptionSettings };
 export type FreeSizeItem =
   | { id: string; kind: 'image'; image: ContentImage; mobile?: MobileOverride }
-  | { id: string; kind: 'imageCarousel'; images: ContentImage[]; caption?: string; captionEn?: string; captionSettings?: MediaCaptionSettings; mobile?: MobileOverride }
+  | { id: string; kind: 'imageCarousel'; images: ContentImage[]; continueOnHover?: boolean; caption?: string; captionEn?: string; captionSettings?: MediaCaptionSettings; mobile?: MobileOverride }
   | { id: string; kind: 'localVideo'; src: string; caption?: string; captionEn?: string; captionSettings?: MediaCaptionSettings; mobile?: MobileOverride }
   | { id: string; kind: 'videoEmbed'; url: string; caption?: string; captionEn?: string; captionSettings?: MediaCaptionSettings; mobile?: MobileOverride }
   | { id: string; kind: 'sourceCard'; text: string; textEn?: string; linkText?: string; linkTextEn?: string; href?: string; caption?: string; captionEn?: string; captionSettings?: MediaCaptionSettings; mobile?: MobileOverride }
@@ -51,8 +51,8 @@ export type ContentBlock = { blockIndent?: number; blockIndentSize?: number; dis
   | { kind: 'externalLink'; text: string; textEn?: string; href: string; newTab?: boolean }
   | { kind: 'imageWithCaption'; image: ContentImage }
   | { kind: 'imagePair'; images: ContentImage[] }
-  | { kind: 'mediaComposition'; overflowRight?: boolean; overflowSettings?: { align?: 'top' | 'bottom' | 'stretch'; gap?: 'default' | 'media' | number; textWidth?: 'auto' | number }; columns?: Array<{ items: Array<{ kind: 'image'; image: ContentImage; mobile?: MobileOverride } | { kind: 'imageCarousel'; images: ContentImage[]; caption?: string; captionEn?: string; captionSettings?: MediaCaptionSettings; mobile?: MobileOverride } | { kind: 'content'; block: ContentBlock; mobile?: MobileOverride }> }>; items?: Array<{ kind: 'image'; image: ContentImage; mobile?: MobileOverride } | { kind: 'imageCarousel'; images: ContentImage[]; caption?: string; captionEn?: string; captionSettings?: MediaCaptionSettings; mobile?: MobileOverride } | { kind: 'content'; block: ContentBlock; mobile?: MobileOverride }> }
-  | { kind: 'imageCarousel'; images: ContentImage[]; caption?: string; captionEn?: string; captionSettings?: MediaCaptionSettings }
+  | { kind: 'mediaComposition'; overflowRight?: boolean; overflowSettings?: { align?: 'top' | 'bottom' | 'stretch'; gap?: 'default' | 'media' | number; textWidth?: 'auto' | number }; columns?: Array<{ items: Array<{ kind: 'image'; image: ContentImage; mobile?: MobileOverride } | { kind: 'imageCarousel'; images: ContentImage[]; continueOnHover?: boolean; caption?: string; captionEn?: string; captionSettings?: MediaCaptionSettings; mobile?: MobileOverride } | { kind: 'content'; block: ContentBlock; mobile?: MobileOverride }> }>; items?: Array<{ kind: 'image'; image: ContentImage; mobile?: MobileOverride } | { kind: 'imageCarousel'; images: ContentImage[]; continueOnHover?: boolean; caption?: string; captionEn?: string; captionSettings?: MediaCaptionSettings; mobile?: MobileOverride } | { kind: 'content'; block: ContentBlock; mobile?: MobileOverride }> }
+  | { kind: 'imageCarousel'; images: ContentImage[]; continueOnHover?: boolean; caption?: string; captionEn?: string; captionSettings?: MediaCaptionSettings }
   | { kind: 'localVideo'; src: string; caption?: string; captionEn?: string; captionSettings?: MediaCaptionSettings }
   | { kind: 'videoEmbed'; url: string; caption?: string; captionEn?: string; captionSettings?: MediaCaptionSettings }
   | { kind: 'wideMedia'; items: Array<ContentImage>; caption?: string; captionEn?: string }

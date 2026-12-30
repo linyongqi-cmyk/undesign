@@ -1018,7 +1018,7 @@ function PhotographyGallery2Canvas({ uploadImage }) {
   </div>;
 }
 
-function PuckImageCarouselEditor({ id, images = [], caption = '', captionEn = '', captionSettings, uploadImage, extraActions, imageListPath = 'images', showComponentActions = true, showAddImages = true, onDeleteImage, uniformComposition = false, mobileBar }) {
+function PuckImageCarouselEditor({ id, images = [], continueOnHover = false, caption = '', captionEn = '', captionSettings, uploadImage, extraActions, imageListPath = 'images', showComponentActions = true, showAddImages = true, onDeleteImage, uniformComposition = false, mobileBar }) {
   const viewport = useContext(CanvasViewportContext);
   const canvasLocale = useContext(CanvasLocaleContext);
   const { appState, dispatch, getSelectorForId } = usePuck();
@@ -1042,11 +1042,18 @@ function PuckImageCarouselEditor({ id, images = [], caption = '', captionEn = ''
   // Carousel captions belong to the whole carousel (or the carousel item inside
   // a composition), never to one slide.
   const captionPath = imageListPath.replace(/\.images$/, '');
+  const carouselItemPath = imageListPath === 'images' ? '' : imageListPath.replace(/\.images$/, '');
   const updateCaption = (patch) => {
     const next = captionPatch(patch, { caption, captionEn, captionSettings }, canvasLocale);
     dispatch({ type: 'setData', data: (previous) => updateBlockProps(previous, id, (props) => captionPath
       ? withPathValue(props, captionPath, { ...(valueAtPath(props, captionPath) || {}), ...next })
       : { ...props, ...next }) });
+  };
+  const updateContinueOnHover = (enabled) => {
+    const next = enabled ? true : undefined;
+    dispatch({ type: 'setData', data: (previous) => updateBlockProps(previous, id, (props) => carouselItemPath
+      ? withPathValue(props, carouselItemPath, { ...(valueAtPath(props, carouselItemPath) || {}), continueOnHover: next })
+      : { ...props, continueOnHover: next }) });
   };
   const removeSlide = (index) => {
     const next = visibleImages.filter((_, slideIndex) => slideIndex !== index);
@@ -1201,7 +1208,7 @@ function PuckImageCarouselEditor({ id, images = [], caption = '', captionEn = ''
   /> : mobileBar;
   return <section ref={editorRef} data-caption-position={captionValue ? captionValue.position : undefined} className="puck-image-carousel-editor">
     <CaptionText value={captionValue} position="top" />
-    <PuckImageEditor id={id} src={current.src} alt={current.alt} label="图片轮播" iconName="ImageCarouselBlock" showImageAdjustments={false} showComponentActions={showComponentActions && visibleImages.length > 0} onDeleteImage={onDeleteImage} showEmptyAddButton={false} showCaption={false} showLink={false} uniformCropAspect={!uniformComposition} uniformComposition={uniformComposition} uploadImage={uploadImage} imageListPath={imageListPath} imageIndex={currentIndex} extraActions={<>{showComponentActions && <DisplayWidthAction id={id} />}{extraActions}{showAddImages && visibleImages.length > 0 && <button type="button" data-carousel-action="add" className="puck-image-action cover-image-action" aria-label="添加图片" title="添加图片"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></button>}{visibleImages.length > 0 && <MediaCaptionAction caption={caption} captionEn={captionEn} captionSettings={captionSettings} onChange={updateCaption} />}</>} cropAspect={visibleImages[0]?.cropAspect} cropScale={current.cropScale} cropPosition={current.cropPosition} mobileCropAspect={current.mobileCropAspect} mobileCropScale={current.mobileCropScale} mobileCropPosition={current.mobileCropPosition} mobileBar={carouselMobileBar} />
+    <PuckImageEditor id={id} src={current.src} alt={current.alt} label="图片轮播" iconName="ImageCarouselBlock" showImageAdjustments={false} showComponentActions={showComponentActions && visibleImages.length > 0} onDeleteImage={onDeleteImage} showEmptyAddButton={false} showCaption={false} showLink={false} uniformCropAspect={!uniformComposition} uniformComposition={uniformComposition} uploadImage={uploadImage} imageListPath={imageListPath} imageIndex={currentIndex} extraActions={<>{showComponentActions && <DisplayWidthAction id={id} />}{extraActions}{showAddImages && visibleImages.length > 0 && <button type="button" data-carousel-action="add" className="puck-image-action cover-image-action" aria-label="添加图片" title="添加图片"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></button>}{visibleImages.length > 0 && <CarouselHoverPlaybackAction continueOnHover={continueOnHover} onChange={updateContinueOnHover} />}{visibleImages.length > 0 && <MediaCaptionAction caption={caption} captionEn={captionEn} captionSettings={captionSettings} onChange={updateCaption} />}</>} cropAspect={visibleImages[0]?.cropAspect} cropScale={current.cropScale} cropPosition={current.cropPosition} mobileCropAspect={current.mobileCropAspect} mobileCropScale={current.mobileCropScale} mobileCropPosition={current.mobileCropPosition} mobileBar={carouselMobileBar} />
     <CaptionText value={captionValue} position="bottom" />
     {viewport === 'desktop' && (visibleImages.length ? <aside className="puck-carousel-thumbnails" aria-label="轮播图片列表" onPointerDown={(event) => event.stopPropagation()}>
       {visibleImages.map((image, index) => <div className="puck-carousel-thumbnail-row" key={`${image.src}-${index}`}>
@@ -1420,7 +1427,7 @@ function PuckMediaCompositionEditor({ id, columns: incomingColumns = [], items: 
     /> : null;
     return <div className={`puck-media-composition-editor-item puck-canvas-action-host${isMobile && itemMobileWrap.active ? ' mobile-override-wrap' : ''}`} {...(isMobile ? itemMobileWrap.attrs : {})} style={{ ...(item.kind === 'content' ? { '--text-block-indent': blockIndentValue(item.block) } : {}), ...(isMobile && itemMobileWrap.width !== undefined ? { '--mobile-display-width': `${itemMobileWrap.width}%` } : {}) }} data-grouped-text={item.kind === 'content' && ['paragraph', 'richText', 'note', 'quote', 'specifications', 'internalLink', 'externalLink'].includes(item.block?.kind) ? '' : undefined} key={`${item.kind || 'image'}-${columnIndex}-${index}`}>
     {item.kind === 'imageCarousel'
-      ? <PuckImageCarouselEditor id={id} images={item.images || []} caption={item.caption} captionEn={item.captionEn} captionSettings={item.captionSettings} imageListPath={`columns.${columnIndex}.items.${index}.images`} showComponentActions={false} showAddImages onDeleteImage={() => removeItem(columnIndex, index)} uniformComposition={false} uploadImage={uploadImage} extraActions={settings} mobileBar={itemMobileBar} />
+      ? <PuckImageCarouselEditor id={id} images={item.images || []} continueOnHover={item.continueOnHover === true} caption={item.caption} captionEn={item.captionEn} captionSettings={item.captionSettings} imageListPath={`columns.${columnIndex}.items.${index}.images`} showComponentActions={false} showAddImages onDeleteImage={() => removeItem(columnIndex, index)} uniformComposition={false} uploadImage={uploadImage} extraActions={settings} mobileBar={itemMobileBar} />
       : item.kind === 'content' ? <><GroupedContentEditor historyField={`group:${id}:${columnIndex}:${index}`} item={item.block} typography={typography} categories={categories} settingsAction={settings} onDelete={() => removeItem(columnIndex, index)} uploadImage={uploadImage} uploadVideo={uploadVideo} onUpdate={(block) => updateColumns((previous) => previous.map((column, c) => c === columnIndex ? { ...column, items: (column.items || []).map((entry, i) => i === index ? { kind: 'content', block, ...(entry.mobile ? { mobile: entry.mobile } : {}) } : entry) } : column))} />{itemMobileBar && <div className="puck-canvas-action-rail">{itemMobileBar}</div>}</>
       : <PuckImageEditor id={id} src={item.image?.src || ''} alt={item.image?.alt || ''} altEn={item.image?.altEn || ''} showComponentActions={false} onDeleteImage={() => removeItem(columnIndex, index)} showEmptyAddButton={!item.image?.src} hoverZoom={item.image?.hoverZoom} cropAspect={item.image?.cropAspect} cropScale={item.image?.cropScale} cropPosition={item.image?.cropPosition} mobileCropAspect={item.image?.mobileCropAspect} mobileCropScale={item.image?.mobileCropScale} mobileCropPosition={item.image?.mobileCropPosition} caption={item.image?.caption} captionEn={item.image?.captionEn} captionSettings={item.image?.captionSettings} linkLabel={item.image?.linkLabel} uploadImage={uploadImage} imageListPath={`columns.${columnIndex}.items`} imageIndex={index} imageFieldKey="image" uniformComposition={false} extraActions={settings} mobileBar={itemMobileBar} />}
   </div>;
@@ -2018,9 +2025,7 @@ function DeleteCanvasAction({ onDelete, label = '删除组件' }) {
 
 function SourceCardPreview({ linkText, linkTextEn, href, paragraphStyle, externalLinkStyle, className = '' }) {
   const canvasLocale = useContext(CanvasLocaleContext);
-  const { appState } = usePuck();
-  const articleLanguage = appState.data.root?.props?.articleLanguage || '';
-  const effectiveCardLocale = articleLanguage === 'zh' ? 'ja' : canvasLocale;
+  const effectiveCardLocale = canvasLocale;
   const copy = uiCopy(effectiveCardLocale);
   const link = useRef(null);
   const safeHref = validExternalUrl(href);
@@ -2229,6 +2234,7 @@ function PuckFreeSizeGroup({ id, items = [], mode: initialMode = 'work', height 
         {selectedItem.kind === 'image' && selectedItem.image?.src && <CanvasPopoverAction label="图片悬停效果" icon="zoomIn" fields={<ImageHoverSettings value={selectedItem.image.hoverZoom} onChange={(hoverZoom) => updateItems((current) => current.map((item, index) => itemId(item, index) === selectedItem.id ? { ...item, image: { ...item.image, hoverZoom } } : item))} getFrame={() => [...(groupRef.current?.querySelectorAll('.puck-free-size-item') || [])].find((element) => element.dataset.itemId === selectedItem.id)} />} />}
         {selectedItem.kind === 'image' && <MediaCaptionAction caption={selectedItem.image?.caption} captionEn={selectedItem.image?.captionEn} captionSettings={selectedItem.image?.captionSettings} onChange={(patch) => updateItems((current) => current.map((item, index) => itemId(item, index) === selectedItem.id ? { ...item, image: { ...item.image, ...captionPatch(patch, item.image, canvasLocale) } } : item))} />}
         {selectedItem.kind === 'image' && <ImageLinkAction linkLabel={selectedItem.image?.linkLabel} onChange={(patch) => updateItems((current) => current.map((item, index) => itemId(item, index) === selectedItem.id ? { ...item, image: { ...item.image, ...patch } } : item))} />}
+        {selectedItem.kind === 'imageCarousel' && <CarouselHoverPlaybackAction continueOnHover={selectedItem.continueOnHover === true} onChange={(continueOnHover) => updateItems((current) => current.map((item, index) => itemId(item, index) === selectedItem.id ? { ...item, continueOnHover: continueOnHover ? true : undefined } : item))} />}
         {selectedItem.kind !== 'image' && selectedItem.kind !== 'component' && <MediaCaptionAction caption={selectedItem.caption} captionEn={selectedItem.captionEn} captionSettings={selectedItem.captionSettings} onChange={(patch) => updateItems((current) => current.map((item, index) => itemId(item, index) === selectedItem.id ? { ...item, ...captionPatch(patch, item, canvasLocale) } : item))} />}
         {selectedItem.kind === 'videoEmbed' && <CanvasPopoverAction label="编辑在线视频" icon="edit" fields={<label className="canvas-field"><span>视频链接</span><input type="url" value={selectedItem.url || ''} onChange={(event) => updateItems((current) => current.map((item, index) => itemId(item, index) === selectedItem.id ? { ...item, url: event.target.value } : item))} /></label>} />}
         {selectedItem.kind === 'sourceCard' && <CanvasPopoverAction label="设置免责声明" icon="settings" fields={(close) =>
@@ -2472,6 +2478,13 @@ function MediaCaptionFields({ caption = '', captionEn = '', captionSettings, onA
       <button type="submit" className="button button-dark admin-icon-button" aria-label="保存" title="保存" disabled={!gapValid}><AdminActionIcon name="save" /></button>
     </div>
   </form>;
+}
+
+function CarouselHoverPlaybackAction({ continueOnHover = false, onChange }) {
+  return <CanvasPopoverAction label="悬停继续播放" icon="play" fields={<label className="puck-image-hover-toggle">
+    <input type="checkbox" checked={continueOnHover === true} onChange={(event) => onChange(event.target.checked)} />
+    悬停不暂停且隐藏左右切换按钮
+  </label>} />;
 }
 
 function MediaCaptionAction({ caption, captionEn, captionSettings, onChange }) {
@@ -2723,7 +2736,7 @@ function createConfig(imagePaths, category = {}, isSplitDetail = false, isPhotog
         label: '图片轮播',
         fields: {},
         defaultProps: { images: [] },
-        render: ({ id, images = [], caption, captionEn, captionSettings }) => <MediaPlacementDrop id={id}><PuckImageCarouselEditor id={id} images={images} caption={caption} captionEn={captionEn} captionSettings={captionSettings} uploadImage={onImageUpload} /></MediaPlacementDrop>,
+        render: ({ id, images = [], continueOnHover = false, caption, captionEn, captionSettings }) => <MediaPlacementDrop id={id}><PuckImageCarouselEditor id={id} images={images} continueOnHover={continueOnHover} caption={caption} captionEn={captionEn} captionSettings={captionSettings} uploadImage={onImageUpload} /></MediaPlacementDrop>,
       },
       SourceCardBlock: {
         label: '免责声明',

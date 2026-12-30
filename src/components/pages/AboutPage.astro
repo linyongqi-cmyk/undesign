@@ -23,7 +23,7 @@ const englishBio: string[] = profile.biographyEn || [];
 
 <SiteLayout active="about" title={copy.aboutTitle} locale={locale} includeChineseFont={!englishOnly}>
   <section class="about-page">
-    <figure class="portrait"><img src={imageSrc(profile.portrait, base)} alt={`Portrait of ${profile.romanizedName}`} width={portraitSize.width} height={portraitSize.height} /></figure>
+    <figure class="portrait"><img src={imageSrc(profile.portrait, base)} alt={copy.portraitAlt(englishOnly ? profile.romanizedName : profile.name)} width={portraitSize.width} height={portraitSize.height} /></figure>
     <div class="about-content">
       <header class="about-profile">
         {englishOnly
@@ -39,7 +39,7 @@ const englishBio: string[] = profile.biographyEn || [];
         </div>
       ) : (
         <>
-          <div class="language-switch" role="group" aria-label="Biography language">
+          <div class="language-switch" role="group" aria-label={copy.biographyLanguageAria}>
             <button class="is-active" type="button" data-bio-lang="ja">Japanese</button>
             <button type="button" data-bio-lang="zh">Chinese</button>
           </div>

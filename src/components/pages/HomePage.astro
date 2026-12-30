@@ -17,7 +17,7 @@ const { homeCovers: covers, rotationSeconds, randomHomeCover } = getSiteSettings
 ---
 
 <SiteLayout active="home" title={copy.homeTitle} locale={locale}>
-  <section class="home-hero" aria-label="Lin Yongqi design portfolio" data-rotation-seconds={rotationSeconds} data-random-initial={randomHomeCover ? 'true' : 'false'}>
+  <section class="home-hero" aria-label={copy.homeHeroAria} data-rotation-seconds={rotationSeconds} data-random-initial={randomHomeCover ? 'true' : 'false'}>
     {covers.map((cover, index) => (
       <img
         class:list={{ 'is-visible': index === 0 }}

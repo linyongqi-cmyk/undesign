@@ -1,7 +1,5 @@
 type CarouselInstance = {
   root: HTMLElement;
-  previous: HTMLButtonElement;
-  next: HTMLButtonElement;
   cleanup: () => void;
 };
 
@@ -16,14 +14,16 @@ function setupCarousels() {
   clearCarousels();
   document.querySelectorAll<HTMLElement>('[data-image-carousel]').forEach((root) => {
     const slides = [...root.querySelectorAll<HTMLElement>('.detail-image-carousel-slide')];
+    const continueOnHover = root.dataset.continueOnHover === 'true';
     const previous = root.querySelector<HTMLButtonElement>('[data-carousel-previous]');
     const next = root.querySelector<HTMLButtonElement>('[data-carousel-next]');
-    if (slides.length < 2 || !previous || !next) return;
+    if (slides.length < 2) return;
+    if (!continueOnHover && (!previous || !next)) return;
 
     const dots = [...root.querySelectorAll<HTMLElement>('.detail-image-carousel-dots > span')];
     let current = Math.max(slides.findIndex((slide) => slide.classList.contains('is-active')), 0);
     let timer: number | undefined;
-    let hovering = matchMedia('(hover: hover)').matches && root.matches(':hover');
+    let hovering = !continueOnHover && matchMedia('(hover: hover)').matches && root.matches(':hover');
     const showSlide = (requested: number) => {
       slides[current]?.classList.remove('is-active');
       slides[current]?.setAttribute('aria-hidden', 'true');
@@ -61,17 +61,21 @@ function setupCarousels() {
       hovering = false;
       scheduleRotation();
     };
-    root.addEventListener('pointerenter', onEnter);
-    root.addEventListener('pointerleave', onLeave);
-    previous.addEventListener('click', onPrevious);
-    next.addEventListener('click', onNext);
+    if (!continueOnHover) {
+      root.addEventListener('pointerenter', onEnter);
+      root.addEventListener('pointerleave', onLeave);
+      previous?.addEventListener('click', onPrevious);
+      next?.addEventListener('click', onNext);
+    }
     scheduleRotation();
-    instances.push({ root, previous, next, cleanup: () => {
+    instances.push({ root, cleanup: () => {
       stopRotation();
-      root.removeEventListener('pointerenter', onEnter);
-      root.removeEventListener('pointerleave', onLeave);
-      previous.removeEventListener('click', onPrevious);
-      next.removeEventListener('click', onNext);
+      if (!continueOnHover) {
+        root.removeEventListener('pointerenter', onEnter);
+        root.removeEventListener('pointerleave', onLeave);
+        previous?.removeEventListener('click', onPrevious);
+        next?.removeEventListener('click', onNext);
+      }
     } });
   });
 }

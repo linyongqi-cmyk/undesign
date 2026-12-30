@@ -422,6 +422,7 @@ function validateWorkBlock(rootDir, categorySlug, block, view) {
     if (!Array.isArray(block.images)) throw new Error('Image carousels must contain a list of images.');
     for (const image of block.images) validateContentImage(rootDir, image, 'images/works');
     validateUniformCrop(block.images, 'All carousel images must use the same crop ratio.');
+    if (block.continueOnHover !== undefined && typeof block.continueOnHover !== 'boolean') throw new Error('Carousel hover playback setting must be enabled or disabled.');
     validateMediaCaption(block, 'Carousel caption');
   }
   if (block.kind === 'sourceCard') {
@@ -449,6 +450,7 @@ function validateWorkBlock(rootDir, categorySlug, block, view) {
       if (item.kind === 'imageCarousel') {
         if (!Array.isArray(item.images) || !item.images.some((image) => image?.src)) throw new Error('自由尺寸组轮播需要至少一张图片。');
         for (const image of item.images) validateContentImage(rootDir, image, 'images/works');
+        if (item.continueOnHover !== undefined && typeof item.continueOnHover !== 'boolean') throw new Error('自由尺寸组轮播悬停设置无效。');
       }
       if (item.kind === 'localVideo') {
         if (typeof item.src !== 'string' || !new RegExp(`^videos/works/${categorySlug}/[a-zA-Z0-9][a-zA-Z0-9._-]*\\.(?:mp4|mov|m4v|webm|ogv)$`, 'i').test(item.src)) throw new Error('自由尺寸组本地视频无效。');
@@ -497,6 +499,7 @@ function validateWorkBlock(rootDir, categorySlug, block, view) {
           if (!Array.isArray(item.images) || item.images.length < 1) throw new Error('A composition carousel needs at least one image.');
           for (const image of item.images) validateContentImage(rootDir, image, 'images/works');
           validateUniformCrop(item.images, 'All carousel images must use the same crop ratio.');
+          if (item.continueOnHover !== undefined && typeof item.continueOnHover !== 'boolean') throw new Error('Carousel hover playback setting must be enabled or disabled.');
           validateMediaCaption(item, 'Carousel caption');
         } else if (item.kind === 'content') validateWorkBlock(rootDir, categorySlug, item.block, view);
         else throw new Error('Unsupported media composition item.');

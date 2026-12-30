@@ -5,11 +5,12 @@ import type { Locale } from '../../lib/content/types';
 interface Props {
   count: number;
   showDots?: boolean;
+  showControls?: boolean;
   controlsAriaLabel?: string;
   locale?: Locale;
 }
 
-const { count, showDots = true, controlsAriaLabel, locale = 'en' } = Astro.props;
+const { count, showDots = true, showControls = true, controlsAriaLabel, locale = 'en' } = Astro.props;
 const copy = uiCopy(locale);
 ---
 
@@ -20,7 +21,7 @@ const copy = uiCopy(locale);
     ))}
   </div>
 )}
-{count > 1 && (
+{count > 1 && showControls && (
   <div class="detail-image-carousel-controls" aria-label={controlsAriaLabel}>
     <button type="button" data-carousel-previous aria-label={copy.previousSlide}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7" /></svg>

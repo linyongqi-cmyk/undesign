@@ -119,7 +119,7 @@ function readPuckBlock(block, index, zone = 'content', nestedZones = {}) {
   }
   else if (block.kind === 'imageCarousel') {
     const images = block.images || [];
-    props = { images: images.map((image) => ({ ...image })), ...mediaCaptionFields(block) };
+    props = { images: images.map((image) => ({ ...image })), ...(block.continueOnHover === true ? { continueOnHover: true } : {}), ...mediaCaptionFields(block) };
   }
   else if (block.kind === 'freeSizeGroup') {
     if (!Array.isArray(block.items) || !block.items.length) return null;
@@ -146,12 +146,16 @@ function readPuckBlock(block, index, zone = 'content', nestedZones = {}) {
 }
 
 
+function carouselOptionFields(source) {
+  return source?.continueOnHover === true ? { continueOnHover: true } : {};
+}
+
 function mediaItemsFromPuck(block, zones) {
   const value = block?.props || {};
   let items = [];
   if (block.type === 'ImageBlock') items = [{ kind: 'image', image: imageData(value) }];
-  else if (block.type === 'ImageCarouselBlock') items = [{ kind: 'imageCarousel', images: (value.images || []).map(imageData), ...mediaCaptionFields(value) }];
-  else if (block.type === 'MediaCompositionBlock') items = (value.columns || (value.items || []).map((item) => ({ items: [item] }))).flatMap((column) => column.items || []).map((item) => item.kind === 'imageCarousel' ? { kind: 'imageCarousel', images: (item.images || []).map(imageData), ...mediaCaptionFields(item) } : item.kind === 'content' ? { kind: 'content', block: { ...(item.block || {}) } } : { kind: 'image', image: imageData(item.image) });
+  else if (block.type === 'ImageCarouselBlock') items = [{ kind: 'imageCarousel', images: (value.images || []).map(imageData), ...carouselOptionFields(value), ...mediaCaptionFields(value) }];
+  else if (block.type === 'MediaCompositionBlock') items = (value.columns || (value.items || []).map((item) => ({ items: [item] }))).flatMap((column) => column.items || []).map((item) => item.kind === 'imageCarousel' ? { kind: 'imageCarousel', images: (item.images || []).map(imageData), ...carouselOptionFields(item), ...mediaCaptionFields(item) } : item.kind === 'content' ? { kind: 'content', block: { ...(item.block || {}) } } : { kind: 'image', image: imageData(item.image) });
   const nestedZone = value.id ? value.id + ':right' : '';
   for (const child of zones?.[nestedZone] || []) items = [...items, ...mediaItemsFromPuck(child, zones)];
   return items;
@@ -163,7 +167,7 @@ function mediaColumnsFromPuck(block, zones = {}) {
     ? (value.columns || (value.items || []).map((item) => ({ items: [item] }))).map((column) => ({ items: (column.items || []).map((item) => {
       const mobile = normalizeMobileOverride(item.mobile);
       const mobileField = mobile ? { mobile } : {};
-      return item.kind === 'imageCarousel' ? { kind: 'imageCarousel', images: (item.images || []).map(imageData), ...mediaCaptionFields(item), ...mobileField } : item.kind === 'content' ? { kind: 'content', block: { ...(item.block || {}) }, ...mobileField } : { kind: 'image', image: imageData(item.image), ...mobileField };
+      return item.kind === 'imageCarousel' ? { kind: 'imageCarousel', images: (item.images || []).map(imageData), ...carouselOptionFields(item), ...mediaCaptionFields(item), ...mobileField } : item.kind === 'content' ? { kind: 'content', block: { ...(item.block || {}) }, ...mobileField } : { kind: 'image', image: imageData(item.image), ...mobileField };
     }) }))
     : [{ items: mediaItemsFromPuck({ ...block, props: { ...value, id: undefined } }, {}) }];
   const nestedZone = value.id ? `${value.id}:right` : '';
@@ -241,7 +245,7 @@ function writePuckBlock(block, zones) {
       const mobile = normalizeMobileOverride(item.mobile);
       const mobileField = mobile ? { mobile } : {};
       return item.kind === 'imageCarousel'
-        ? { kind: 'imageCarousel', images: (item.images || []).map(getImage), ...mediaCaptionFields(item), ...mobileField }
+        ? { kind: 'imageCarousel', images: (item.images || []).map(getImage), ...carouselOptionFields(item), ...mediaCaptionFields(item), ...mobileField }
         : item.kind === 'content' ? { kind: 'content', block: item.block, ...mobileField }
         : { kind: 'image', image: getImage(item.image), ...mobileField };
     }) }));
@@ -250,7 +254,7 @@ function writePuckBlock(block, zones) {
   if (block.type === 'ImageCarouselBlock') {
     const images = value.images || [];
     if ((zones[(value.id || '') + ':right'] || []).length) return { kind: 'mediaComposition', columns: mediaColumnsFromPuck(block, zones), ...(value.overflowRight ? { overflowRight: true } : {}) };
-    return { kind: 'imageCarousel', images: images.map(imageData), ...mediaCaptionFields(value) };
+    return { kind: 'imageCarousel', images: images.map(imageData), ...carouselOptionFields(value), ...mediaCaptionFields(value) };
   }
   if (block.type === 'QuoteBlock') return { ...indent, kind: 'quote', quote: value.quote || '', ...(value.quoteEn ? { quoteEn: value.quoteEn } : {}) };
   if (block.type === 'SpecificationsBlock') return { ...indent, kind: 'specifications', items: value.items ? cleanSpecItems(value.items) : [

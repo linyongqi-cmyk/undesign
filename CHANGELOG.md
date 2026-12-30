@@ -1,5 +1,64 @@
 # 修改记录
 
+## 2026-12-30｜精简 Fade 作品日/英说明篇幅
+
+- **改动**：
+  - 将 [fade.json](src/data/content/works/product/fade.json) 的日文与英文作品说明由 4 段精简为 2 段（日文由约 543 字缩至 292 字，英文由 195 词缩至 123 词），去掉首段同义反复与第 3、4 段对三种漂白方法的重复列举，完整保留牛仔布痕迹、漂白透光差异、三种实验方式（随机揉折、金属网等人工物介入、参考绞染绑橡皮筋控制）及照明可视化内容。
+- **验证**：
+  - `npm run build` 通过（28 文件校验通过，56 页静态构建成功）；`natural-japanese` `lint.py` 确认无翻译腔残留。
+  - 本轮缩短后的本地浏览器页面视觉排版未重新打开实测（未验证）。
+- **版本与发布**：前端 1.19.3 / 管理端 1.15.2；未发布或推送。
+
+## 2026-12-30｜全站三语文本去 AI 味润色、多语言对应修复与 Fade 英译补全
+
+- **改动**：
+  - 前台与管理端多语言代码修复：在 [navigation.ts](src/scripts/navigation.ts) 中让 `EN / JP` 切换按钮保留页面锚点，并在 Research Log 页面自动同步当前展开文章的 `#research-<slug>`；在 [ui-copy.js](src/lib/content/ui-copy.js)、[HomePage.astro](src/components/pages/HomePage.astro)、[AboutPage.astro](src/components/pages/AboutPage.astro) 与 [site.json](src/data/content/site.json) 中补齐首页 hero `aria-label`、肖像 `alt` 与自述语言切换 `aria-label` 的日文文案并去除站点描述中的破折号；在 [SourceCard.astro](src/components/content/SourceCard.astro)、[FreeSizeMediaGroup.astro](src/components/content/FreeSizeMediaGroup.astro) 与 [PuckWorkEditor.jsx](src/components/admin/PuckWorkEditor.jsx) 中统一来源卡片按页面/画布语言渲染并补传 `articleLanguage`；在 [MediaCompositionItem.astro](src/components/content/MediaCompositionItem.astro) 统一外链箭头为 `↗`。
+  - 新作品翻译与核心双语错位修复：为 [fade.json](src/data/content/works/product/fade.json) 补齐 4 段自然英文正文并精简日文冗余；修复 [about.json](src/data/content/about.json) 日文自述第 1 段异常断段（7 段合回 6 段）及第 5 段「僕/君」说话人颠倒；修复 [forgotten-umbrella.json](src/data/content/works/photography/forgotten-umbrella.json) 日文站内链接串入简体中文 `"相关内容"` 的问题并统一三篇伞系列文本；修复 [one-year.json](src/data/content/works/photography/one-year.json) 中 `img-8520-post.webp` 的 `IMG_8525` 编号笔误与 `IMG_8932` 时态偏差；修复 [hakobi.json](src/data/content/works/product/hakobi.json) `組み立て後` 笔误为 `収納時` 与 [taoreruna.json](src/data/content/works/product/taoreruna.json) 英文情绪偏差。
+  - 全站英/日/中去 AI 味、语法与错字校对：清理全站英文多余的 `quiet`/`quietly`、`intricate`、`remarkable`、`serves as` 与机械对比句式；修正 `iki`（`とともの` / `３階段`）、`ialu-*` 4 篇（`溶け込みたい` / `灯る街灯` / `収納されておく` / 残缺句）、`sway`、`tsuyutama` 与 `one-year` 的日文语法/敬常体混用及 8 处 `〜することができる` 翻译腔；保留作者随笔原声前提下修正 [2507-wall.json](src/data/content/works/research/2507-wall.json)（`而为认知` / `高更鞋` / 漏标点 / 引号与省略号统一）与 [2205-fractal.json](src/data/content/works/research/2205-fractal.json)（`遗传算法的其核心`、并列顿号及算法段重复开头）；同步清理 [ice.json](src/data/content/works/product/ice.json) 末尾空段、[2602-snow.json](src/data/content/works/research/2602-snow.json) 链接大小写及多处 `Myxomycetes Chair` 大小写与规格格式。
+- **验证**：
+  - `npm run build` 通过（28 文件校验通过，56 页静态构建成功）；`npm run check` 通过（0 errors / 0 warnings）。
+  - 复检脚本确认全站 `natural-japanese` `translationese_morph` 归零、无遗漏作品英译。
+  - 本地浏览器验证 `http://localhost:4321/` 通过：核对 `/works/product/fade/` 与 `/ja/works/product/fade/` 双语切换、`/works/research/` 展开 `#.2503` 后点 `EN / JP` 自动跳至 `/ja/works/research/#research-2503-umbrella-v0` 并展开、`#.2507` 在英文页显示英文 `SourceCard`、`/ja/about/` 6 段自述与日文无障碍属性、`/ja/works/photography/forgotten-umbrella/` 日文内链。管理端 `/admin/` 画布 `SourceCardPreview` 与移动端页面未实测（未验证）。
+- **版本与发布**：前端 1.19.2 / 管理端 1.15.2；未发布或推送。
+
+## 2026-12-30｜开启「悬停继续播放」后同步移除左右切换按钮与手动点击控制
+
+- **改动**：
+  - 在 [CarouselControls.astro](src/components/content/CarouselControls.astro) 新增 `showControls` 属性（默认 `true`），并在 [ContentBlock.astro](src/components/content/ContentBlock.astro)、[MediaCompositionItem.astro](src/components/content/MediaCompositionItem.astro) 与 [FreeSizeMediaGroup.astro](src/components/content/FreeSizeMediaGroup.astro) 中传入 `showControls={!...continueOnHover}`；开启后前台不渲染 `.detail-image-carousel-controls` 与左右切换按钮，彻底取消悬停显隐和手动点击切换。
+  - 在 [content-image-carousel.ts](src/scripts/content-image-carousel.ts) 放宽无控制按钮时的初始化条件（仅在未开启 `continueOnHover` 时要求并绑定左右按钮事件），确保纯自动播放模式下正常循环切图。
+  - 在 [PuckWorkEditor.jsx](src/components/admin/PuckWorkEditor.jsx) 将复选框文案更新为「悬停不暂停且隐藏左右切换按钮」。
+- **验证**：
+  - `npm run build` 通过（28 文件校验通过，56 页静态构建成功）。
+  - 真实勾选保存后前台悬停无按钮且自动连播的动态效果未实测（未验证）。
+- **版本与发布**：前端 1.19.1 / 管理端 1.15.1；未发布或推送。
+
+## 2026-12-30｜为单个图片轮播组件新增「悬停继续播放」开关
+
+- **改动**：
+  - 数据模型与序列化：在 [types.ts](src/lib/content/types.ts) 中为独立 `imageCarousel`、组合内 `imageCarousel` 与自由尺寸组 `imageCarousel` 新增可选布尔字段 `continueOnHover`（默认缺省/关闭）；在 [puck-work-document.js](src/lib/admin/puck-work-document.js) 补齐 Puck 往返保留逻辑；在 [storage.mjs](scripts/local-admin/storage.mjs) 补齐三处布尔校验。
+  - 后台管理界面：在 [PuckWorkEditor.jsx](src/components/admin/PuckWorkEditor.jsx) 新增 `CarouselHoverPlaybackAction`（复选框「悬停时不暂停自动轮播」，默认关闭），接入独立图片轮播、组合内图片轮播与自由尺寸组内图片轮播；在 [action-icons.js](src/lib/admin/action-icons.js) 补充 Lucide `play` 图标路径，并在 [CanvasActionMenu.jsx](src/components/admin/CanvasActionMenu.jsx) 将该项归入「图片效果」分组。
+  - 前台渲染与交互：在 [ContentBlock.astro](src/components/content/ContentBlock.astro)、[MediaCompositionItem.astro](src/components/content/MediaCompositionItem.astro) 与 [FreeSizeMediaGroup.astro](src/components/content/FreeSizeMediaGroup.astro) 上按需输出 `data-continue-on-hover="true"`；在 [content-image-carousel.ts](src/scripts/content-image-carousel.ts) 中检测到该属性时跳过初始 `:hover` 判断与 `pointerenter`/`pointerleave` 暂停监听，保持自动轮播。
+- **验证**：
+  - `npm run build` 通过（28 文件校验通过，56 页静态构建成功）。
+  - 重启本地 Astro 开发服务（`http://127.0.0.1:4321`）并在浏览器中核对 `/admin/` 中 `Product → 樓` 的轮播组件设置开关默认未勾选且可正常切换（未写盘保存），以及前台 `/works/product/lou/` 的 3 处 `[data-image-carousel]` 默认不带 `data-continue-on-hover` 且零报错。真实落盘保存后前台悬停连播的动态轮播倒计时未实测（未验证）。
+- **版本与发布**：前端 1.19.0 / 管理端 1.15.0；未发布或推送。
+
+## 2026-12-21｜恢复 research-articles 静态导入以彻底消除首次跳转研究日志时序差异
+
+- **改动**：
+  - 在 [SiteLayout.astro](src/layouts/SiteLayout.astro) 中移除 `setupResearch` 懒加载 `void import('../scripts/research-articles')`，改为静态 `import '../scripts/research-articles'`。该脚本压缩后不足 2 KB，静态引入后首次进入网站即注册好 `astro:after-swap` / `astro:page-load` / `hashchange` 监听，避免首次跳转时错过 `astro:after-swap` 而在 View Transition 之后异步展开。
+  - 在 [research-articles.ts](src/scripts/research-articles.ts) 的 `animateArticle` 中新增 `duration === 0` 保护，避免 0 时长动画在 `fill: 'both'` 下出现异常状态。
+- **验证**：
+  - `npm run build` 通过（28 文件校验通过，56 页静态构建成功）。
+  - 本地浏览器验证 `http://127.0.0.1:4321`：桌面端（1440×900）从首页首次加载即加载 `research-articles.ts`，经 `Product → Lou → #research-2504-lou`、`unconventional-concept → #research-2205-fractal`、`unconventional-animation → #research-2205-fractal` 以及移动端（390×844）`Lou → #research-2504-lou` 首次点击均正常自动展开，无站点脚本报错。Safari/iOS 真机未实测（未验证）。
+- **版本与发布**：前端 1.18.2 / 管理端 1.14.0；未发布或推送。
+
+## 2026-12-20｜修复首次经站内超链接进入研究日志时未自动展开文章
+
+- **改动**：在 [research-articles.ts](src/scripts/research-articles.ts) 模块初始化末尾立即调用 `openLinkedArticle()`。此前该脚本由 [SiteLayout.astro](src/layouts/SiteLayout.astro) 在检测到 `.research-item` 时异步动态导入，首次从其他页面经站内锚点跳转到研究日志时，脚本加载完成时 `astro:after-swap` 与 `astro:page-load` 已触发完毕，导致漏掉首次展开；第二次跳转因模块已加载注册监听器而正常。
+- **验证**：`npm run build` 通过（28 文件校验，56 页静态构建成功）；浏览器首次跳转交互未实测（未验证）。
+- **版本与发布**：前端 1.18.1 / 管理端 1.14.0；未发布或推送。
+
 ## 2026-12-20｜Research Log 双语化：日文日志英译、中文原稿保留与前后台双语联动
 
 - **改动**：

@@ -101,21 +101,15 @@ const personSchema = canonical ? {
         const { observeWorkMasonry } = await import('../lib/content/work-masonry.js');
         if (token === masonryToken) stopMasonry = observeWorkMasonry();
       };
-      const setupResearch = () => {
-        if (document.querySelector('.research-item')) void import('../scripts/research-articles');
-      };
       setupMasonry();
-      setupResearch();
-      document.addEventListener('astro:page-load', () => {
-        setupMasonry();
-        setupResearch();
-      });
+      document.addEventListener('astro:page-load', setupMasonry);
       document.addEventListener('astro:before-swap', () => {
         masonryToken++;
         stopMasonry();
       });
       import '../scripts/navigation';
       import '../scripts/adaptive-favicon';
+      import '../scripts/research-articles';
       import '../scripts/scroll-reveal';
     </script>
     <slot name="scripts" />

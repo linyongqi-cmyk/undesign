@@ -27,10 +27,16 @@ function animateArticle(article: HTMLDetailsElement, opening: boolean) {
     : openBounds.height;
   const endHeight = opening ? animatedHeight : 0;
 
-  article.dataset.transitioning = opening ? 'opening' : 'closing';
   const duration = animatedHeight
     ? transitionDuration * Math.min(1, Math.abs(endHeight - startHeight) / animatedHeight)
     : 0;
+  if (!duration) {
+    article.open = opening;
+    article.removeAttribute('data-transitioning');
+    articleAnimations.delete(article);
+    return;
+  }
+  article.dataset.transitioning = opening ? 'opening' : 'closing';
   const animation = reveal.animate(
     [{ height: `${startHeight}px` }, { height: `${endHeight}px` }],
     { duration, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'both' },
@@ -113,6 +119,7 @@ document.addEventListener('astro:before-swap', () => {
 document.addEventListener('astro:after-swap', openLinkedArticle);
 document.addEventListener('astro:page-load', openLinkedArticle);
 window.addEventListener('hashchange', openLinkedArticle);
+openLinkedArticle();
 document.addEventListener('click', (event) => {
   const summary = (event.target as Element).closest('.research-item > summary');
   const article = summary?.parentElement;

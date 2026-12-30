@@ -5,13 +5,45 @@
   "type": "Lighting",
   "order": 13,
   "template": "splitDetail",
-  "sections": [],
+  "sections": [
+    {
+      "kind": "paragraph",
+      "text": [
+        "デニムは、着用や使用を重ねるなかで摩耗や色落ちが蓄積し、行為や時間の痕跡が残る素材である。Fadeでは漂白実験を通して、痕跡の生まれ方と光との関係を探った。漂白剤との接触の差によって色が抜ける部分と元の色が残る部分が生まれ、繊維や染料の変化によって部分ごとに異なる光の透過性が現れる。",
+        "実験では三つの方法を試みた。布をランダムに折り畳んで揉み込む偶然の痕跡、金属製メッシュなどの人工物を介在させた外部干渉による痕跡、絞り染めを参考に輪ゴムで縛り漂白を意図的に制御した痕跡である。加工したデニムを照明の素材に用い、表面に刻まれた痕跡を光の透過と変化によって別のかたちで可視化しようとした。"
+      ],
+      "textEn": [
+        "Denim records action and time through the abrasion and fading that build up with wear. Through bleaching experiments, Fade examines how these traces form and how they interact with light. Uneven contact with bleach leaves some areas pale while others keep their original color, and changes in the fibers and dye create varying degrees of translucency.",
+        "The experiments tested three methods: folding and crumpling the cloth at random for chance marks; placing man-made objects such as metal mesh against it for traces of external interference; and tying it with rubber bands, drawing on shibori dyeing, to control which areas bleach. Using the treated denim in a light fixture makes the marks on its surface visible in another form through shifting light and translucency."
+      ]
+    },
+    {
+      "kind": "specifications",
+      "items": [
+        {
+          "label": "dimensions",
+          "value": "450*450*80mm",
+          "valueEn": "450*450*80mm"
+        },
+        {
+          "label": "material",
+          "value": "denim, wood, LED",
+          "valueEn": "denim, wood, LED"
+        },
+        {
+          "label": "date",
+          "value": "2026.07",
+          "valueEn": "2026.07"
+        }
+      ]
+    }
+  ],
   "image": "images/works/product/img-0346.webp",
   "description": "",
   "dimensions": "",
   "material": "",
   "imageScale": 1,
-  "imagePosition": "23.19% 50.00%",
+  "imagePosition": "29.16% 50.00%",
   "masonryThumbnail": {},
   "photographyLightboxEnabled": false,
   "seoTitle": "",
@@ -21,10 +53,297 @@
     {
       "kind": "imageWithCaption",
       "image": {
-        "src": "images/works/product/img-0479.webp",
+        "src": "images/works/product/img-0362-post.webp",
+        "alt": "",
+        "caption": "",
+        "cropScale": 1,
+        "cropPosition": "center"
+      }
+    },
+    {
+      "kind": "imageWithCaption",
+      "image": {
+        "src": "images/works/product/img-0385-post-2.webp",
         "alt": "",
         "caption": ""
       }
+    },
+    {
+      "kind": "layoutGroup",
+      "layout": "row",
+      "items": [
+        {
+          "kind": "imageCarousel",
+          "images": [
+            {
+              "src": "images/works/product/dsc00683-post.webp",
+              "alt": "",
+              "caption": "",
+              "cropScale": 1,
+              "cropPosition": "center"
+            },
+            {
+              "src": "images/works/product/dsc00685-post.webp",
+              "alt": "",
+              "caption": "",
+              "cropScale": 1,
+              "cropPosition": "center"
+            }
+          ],
+          "continueOnHover": true,
+          "caption": ""
+        },
+        {
+          "kind": "imageCarousel",
+          "images": [
+            {
+              "src": "images/works/product/dsc00733-post.webp",
+              "alt": "",
+              "caption": "",
+              "cropScale": 1,
+              "cropPosition": "center"
+            },
+            {
+              "src": "images/works/product/dsc00732-post.webp",
+              "alt": "",
+              "caption": "",
+              "cropScale": 1,
+              "cropPosition": "center"
+            }
+          ],
+          "continueOnHover": true,
+          "caption": ""
+        }
+      ]
+    },
+    {
+      "kind": "layoutGroup",
+      "layout": "row",
+      "items": [
+        {
+          "kind": "imageCarousel",
+          "images": [
+            {
+              "src": "images/works/product/dsc00727-post.webp",
+              "alt": "",
+              "caption": "",
+              "cropScale": 1,
+              "cropPosition": "center"
+            },
+            {
+              "src": "images/works/product/dsc00726-post.webp",
+              "alt": "",
+              "caption": "",
+              "cropScale": 1,
+              "cropPosition": "center"
+            }
+          ],
+          "continueOnHover": true,
+          "caption": ""
+        },
+        {
+          "kind": "imageCarousel",
+          "images": [
+            {
+              "src": "images/works/product/dsc00691-post.webp",
+              "alt": "",
+              "caption": "",
+              "cropScale": 1,
+              "cropPosition": "center"
+            },
+            {
+              "src": "images/works/product/dsc00692-post.webp",
+              "alt": "",
+              "caption": "",
+              "cropScale": 1,
+              "cropPosition": "center"
+            }
+          ],
+          "continueOnHover": true,
+          "caption": ""
+        }
+      ]
+    },
+    {
+      "kind": "layoutGroup",
+      "layout": "row",
+      "items": [
+        {
+          "kind": "imageCarousel",
+          "images": [
+            {
+              "src": "images/works/product/dsc00690-post.webp",
+              "alt": "",
+              "caption": "",
+              "cropScale": 1,
+              "cropPosition": "center"
+            },
+            {
+              "src": "images/works/product/dsc00689-post.webp",
+              "alt": "",
+              "caption": "",
+              "cropScale": 1,
+              "cropPosition": "center"
+            }
+          ],
+          "continueOnHover": true,
+          "caption": ""
+        },
+        {
+          "kind": "imageCarousel",
+          "images": [
+            {
+              "src": "images/works/product/dsc00730-post.webp",
+              "alt": "",
+              "caption": "",
+              "cropScale": 1,
+              "cropPosition": "center"
+            },
+            {
+              "src": "images/works/product/dsc00729-post.webp",
+              "alt": "",
+              "caption": "",
+              "cropScale": 1,
+              "cropPosition": "center"
+            }
+          ],
+          "continueOnHover": true,
+          "caption": ""
+        }
+      ]
+    },
+    {
+      "kind": "layoutGroup",
+      "layout": "row",
+      "items": [
+        {
+          "kind": "imageWithCaption",
+          "image": {
+            "src": "images/works/product/dsc00724-post.webp",
+            "alt": "",
+            "caption": ""
+          }
+        },
+        {
+          "kind": "imageWithCaption",
+          "image": {
+            "src": "images/works/product/dsc00739-post.webp",
+            "alt": "",
+            "caption": ""
+          }
+        }
+      ]
+    },
+    {
+      "kind": "imageWithCaption",
+      "image": {
+        "src": "images/works/product/img-1565-post.webp",
+        "alt": "",
+        "caption": ""
+      }
+    },
+    {
+      "kind": "imageCarousel",
+      "images": [
+        {
+          "src": "images/works/product/img-1300-2.webp",
+          "alt": "",
+          "caption": "",
+          "cropScale": 1,
+          "cropPosition": "center"
+        },
+        {
+          "src": "images/works/product/img-1301-2.webp",
+          "alt": "",
+          "caption": "",
+          "cropScale": 1,
+          "cropPosition": "center"
+        },
+        {
+          "src": "images/works/product/img-1307-2.webp",
+          "alt": "",
+          "caption": "",
+          "cropScale": 1,
+          "cropPosition": "center"
+        },
+        {
+          "src": "images/works/product/img-1309-2.webp",
+          "alt": "",
+          "caption": "",
+          "cropScale": 1,
+          "cropPosition": "center"
+        },
+        {
+          "src": "images/works/product/img-1284-2.webp",
+          "alt": "",
+          "caption": "",
+          "cropScale": 1,
+          "cropPosition": "center"
+        },
+        {
+          "src": "images/works/product/img-1299-2.webp",
+          "alt": "",
+          "caption": "",
+          "cropScale": 1,
+          "cropPosition": "center"
+        }
+      ],
+      "caption": ""
+    },
+    {
+      "kind": "imageCarousel",
+      "images": [
+        {
+          "src": "images/works/product/img-0107-post-3.webp",
+          "alt": "",
+          "caption": "",
+          "cropScale": 1,
+          "cropPosition": "center"
+        },
+        {
+          "src": "images/works/product/img-0164-post-2.webp",
+          "alt": "",
+          "caption": "",
+          "cropScale": 1,
+          "cropPosition": "center"
+        },
+        {
+          "src": "images/works/product/img-1137-post-2.webp",
+          "alt": "",
+          "caption": "",
+          "cropScale": 1,
+          "cropPosition": "center"
+        },
+        {
+          "src": "images/works/product/img-1201-post-2.webp",
+          "alt": "",
+          "caption": "",
+          "cropScale": 1,
+          "cropPosition": "center"
+        },
+        {
+          "src": "images/works/product/img-1220-post-2.webp",
+          "alt": "",
+          "caption": "",
+          "cropScale": 1,
+          "cropPosition": "center"
+        },
+        {
+          "src": "images/works/product/img-1263-post-2.webp",
+          "alt": "",
+          "caption": "",
+          "cropScale": 1,
+          "cropPosition": "center"
+        },
+        {
+          "src": "images/works/product/img-1265-post-2.webp",
+          "alt": "",
+          "caption": "",
+          "cropScale": 1,
+          "cropPosition": "center"
+        }
+      ],
+      "caption": ""
     }
   ]
 }

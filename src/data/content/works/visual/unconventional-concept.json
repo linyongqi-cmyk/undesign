@@ -10,10 +10,10 @@
     {
       "kind": "paragraph",
       "text": [
-        "フラクタルは自然の指紋であり、時間というキャンバスの上に、終わりのない反復と変化を刻み続けている。\n本作品は「フラクタル幾何学」を基盤とし、パラメトリックデザインなどの技術手法を組み合わせて制作したものである。フラクタルとは自然から導き出された数学的法則であり、単純なルールが無限の再帰を通して、美しさと神秘を立ち上がらせる。湿地の森をゆっくりと這う粘菌、青い海の奥でクマノミが暮らすサンゴ、都市計画のように整然と広がる細胞の配置――それらはすべて、自然が静かに綴る詩篇である。\n私は考えた。この神秘を、どのように日常へ取り込むことができるのだろうか。"
+        "フラクタルは自然の指紋であり、時間というキャンバスの上に、終わりのない反復と変化を刻み続けている。\n本作品は「フラクタル幾何学」を基盤とし、パラメトリックデザインなどの技術手法を組み合わせて制作したものである。フラクタルとは自然から導き出された数学的法則であり、単純なルールが無限の再帰を通して、美しさと神秘を立ち上がらせる。湿地の森をゆっくりと這う粘菌、青い海の奥でクマノミが暮らすサンゴ、都市計画のように整然と広がる細胞の配置。それらはすべて、自然が静かに綴る詩篇である。\n私は考えた。この神秘を、どのように日常へ取り込めるのだろうか。"
       ],
       "textEn": [
-        "Fractals are nature’s fingerprints, inscribing endless repetition and variation across the canvas of time.\nBuilt on fractal geometry and parametric design methods, this project translates mathematical laws observed in nature into furniture forms. Through infinite recursion, elementary rules give rise to quiet beauty and mystery: slime molds creeping across a damp forest floor, coral reefs sheltering clownfish in deep blue seas, and cellular grids expanding with the order of an urban plan. All of these are silent poems written by nature.\nI began by asking how this quiet mystery might enter everyday life."
+        "Fractals are nature’s fingerprints, inscribing endless repetition and variation across the canvas of time.\nBuilt on fractal geometry and parametric design methods, this project translates mathematical laws observed in nature into furniture forms. Through infinite recursion, elementary rules give rise to beauty and mystery: slime molds creeping across a damp forest floor, coral reefs sheltering clownfish in deep blue seas, and cellular grids expanding with the order of an urban plan. All of these are silent poems written by nature.\nI began by asking how this mystery might enter everyday life."
       ]
     },
     {
@@ -31,7 +31,7 @@
     },
     {
       "kind": "internalLink",
-      "text": "3Dプリントによる実物化作品「Myxomycetes chair」はこちらです。",
+      "text": "3Dプリントによる実物化作品「Myxomycetes Chair」はこちらです。",
       "textEn": "View the 3D-printed physical piece: Myxomycetes Chair",
       "category": "product",
       "workSlug": "myxomycetes-chair"
@@ -98,8 +98,8 @@
           "text": "この写真は著作権法上の関係により、出典のみ記載している。",
           "linkText": "Reference: WIRED — Slime Molds Remember, But Do They Learn?",
           "href": "https://www.wired.com/story/slime-molds-rememberbut-do-they-learn/",
-          "caption": "コンセプト：粘菌\n粘菌はカビに似た生物群であり、多くのデザイナーを凌駕するほどの優れた経路計画能力を持っている。食べ物を探す際、最適なルートを正確に見つけ出すことができる。",
-          "captionEn": "Concept: Slime Mold\nSlime molds (Myxomycetes) are mold-like organisms whose path-finding efficiency rivals that of human designers. When foraging for food, they trace optimal routes with remarkable accuracy.",
+          "caption": "コンセプト：粘菌\n粘菌はカビに似た生物群であり、多くのデザイナーを凌駕するほどの優れた経路計画能力を持っている。食べ物を探す際、最適なルートを正確に見つけ出せる。",
+          "captionEn": "Concept: Slime Mold\nSlime molds (Myxomycetes) are mold-like organisms whose path-finding efficiency rivals that of human designers. When foraging for food, they trace optimal routes accurately.",
           "displayWidth": 75,
           "mobile": {
             "hidden": true

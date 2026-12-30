@@ -18,7 +18,7 @@ function category(child) {
   if (name === 'DeleteCanvasAction' || /删除/.test(label)) return '删除';
   if (/更换|上传|选择本地/.test(label) || ['replace', 'add'].includes(props['data-image-action'])) return '快捷';
   if (/Indent|Width|LayoutNumber|ImageRow|GroupOrder|GroupBadge/.test(name) || /宽度|间距|群组|顺序|横向图片|显示模式/.test(label)) return '布局';
-  if (props.icon === 'zoomIn' || props['data-image-action'] === 'crop' || /裁切|悬停/.test(label)) return '图片效果';
+  if (name === 'CarouselHoverPlaybackAction' || props.icon === 'zoomIn' || props['data-image-action'] === 'crop' || /裁切|悬停/.test(label)) return '图片效果';
   return '内容与链接';
 }
 

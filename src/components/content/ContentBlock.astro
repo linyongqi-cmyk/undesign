@@ -141,7 +141,7 @@ const mobileLayout = normalizeMobileOverride(block.mobile)?.layout;
 )}
 {block.kind === 'imageCarousel' && images.length > 0 && (
   <MediaCaption articleLanguage={articleLanguage} locale={locale} research={research} source={block}>
-    <section class="detail-image-carousel" data-image-carousel data-rotation-seconds={Astro.props.rotationSeconds || 6} aria-label={copy.carouselAria}>
+    <section class="detail-image-carousel" data-image-carousel data-rotation-seconds={Astro.props.rotationSeconds || 6} data-continue-on-hover={block.continueOnHover ? 'true' : undefined} aria-label={copy.carouselAria}>
       <div class="detail-image-carousel-slides">
         {images.map((entry, index) => (
           <figure class:list={["detail-image-carousel-slide", { "is-active": index === 0 }]} aria-hidden={index === 0 ? 'false' : 'true'} {...cropFrameMobileAttrs(entry)} style={cropFrameStyle(entry)}>
@@ -149,7 +149,7 @@ const mobileLayout = normalizeMobileOverride(block.mobile)?.layout;
           </figure>
         ))}
       </div>
-      <CarouselControls count={images.length} controlsAriaLabel={copy.carouselControlsAria} locale={locale} />
+      <CarouselControls count={images.length} showControls={!block.continueOnHover} controlsAriaLabel={copy.carouselControlsAria} locale={locale} />
     </section>
   </MediaCaption>
 )}

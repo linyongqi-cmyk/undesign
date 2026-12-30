@@ -12,7 +12,7 @@
     {
       "kind": "paragraph",
       "text": [
-        "2022 年、大学卒業後、仕事のために友人と三人が深センへ移住した。\n三人で2LDKの部屋に住んでいて、猫二匹、子猫四匹を飼っていた。\n部屋が最上階で外に大きなルーフバルコニーがある。\n隣の室には三人の女性が住んでおり、猫も飼っていた。\nこの小さいところ、801号室と802号室にいろいろな物語が生まれた。"
+        "2022年、大学卒業後、仕事のために友人たちと三人で深センへ移住した。\n三人で2LDKの部屋に住んでいて、猫二匹、子猫四匹を飼っていた。\n部屋は最上階で外に大きなルーフバルコニーがある。\n隣の部屋には三人の女性が住んでおり、猫も飼っていた。\nこの小さな空間、801号室と802号室にいろいろな物語が生まれた。"
       ],
       "textEn": [
         "In 2022, after graduating from university, two friends and I moved to Shenzhen for work.\nThe three of us shared a two-bedroom apartment with two adult cats and four kittens.\nOur unit sat on the top floor with a large rooftop terrace outside.\nThree women lived in the apartment next door, also keeping cats.\nWithin this small world of Rooms 801 and 802, all kinds of stories unfolded."
@@ -31,7 +31,7 @@
         },
         {
           "label": "date",
-          "value": "2022.07-2023.07"
+          "value": "2022.07–2023.07"
         }
       ]
     }
@@ -55,7 +55,7 @@
         "position": "bottom",
         "gap": 4
       },
-      "photographyDescription": "IMG_8413\n引っ越してきたばかりの頃は窓を丁寧に掃除していたのですが、水垢が外にあるので、自分の力ではどうにもならなかった。一年間、窓は毎日雨に洗われていた、水垢がもっとひどくなった。",
+      "photographyDescription": "IMG_8413\n引っ越してきたばかりの頃は窓を丁寧に掃除していたが、水垢が外にあるので、自分の力ではどうにもならなかった。一年間、窓は毎日雨に洗われ、水垢はさらにひどくなった。",
       "photographyDescriptionEn": "IMG_8413\nWhen we first moved in, I scrubbed the window carefully, but the water stains sat on the outside where I could not reach them. After a year of daily rain washing over the glass, the stains only grew worse."
     },
     {
@@ -80,7 +80,7 @@
       "caption": "",
       "cropScale": 1,
       "cropPosition": "center",
-      "photographyDescription": "IMG_7454\nルーフバルコニーの外には人が通れないほどの小さな出っ張りがあるが、猫は簡単に飛び乗ることができる。うちの猫は手すりのところを歩くのが大好きで、802号室に遊びに行くようになってからは、彼女の白猫もそこを走るようになった。",
+      "photographyDescription": "IMG_7454\nルーフバルコニーの外には人が通れないほどの小さな出っ張りがあるが、猫は簡単に飛び乗れる。うちの猫は手すりのところを歩くのが大好きで、802号室に遊びに行くようになってからは、彼女の白猫もそこを走るようになった。",
       "photographyDescriptionEn": "IMG_7454\nOutside the rooftop terrace runs a narrow ledge too slim for a person, though cats leap onto it with ease. Our cat loved balancing along the railing, and once it started visiting Room 802, our neighbor’s white cat began racing along it too."
     },
     {
@@ -90,7 +90,7 @@
       "cropScale": 1,
       "cropPosition": "center",
       "photographyDescription": "IMG_8726\n我が家の猫は隣人が飼っている猫と遊ぶのが好きで、時々階段を駆け下りたこともある。ある日、私が猫を捕まえに行ったとき、ドアに引っかかって傷跡が残った。",
-      "photographyDescriptionEn": "IMG_8726\nOur cat loved playing with the neighbors’ cats and occasionally bolted down the stairs. One day, when I rushed out to catch it, I caught myself on the door and was left with a scar."
+      "photographyDescriptionEn": "IMG_8726\nOur cat loved playing with the neighbors’ cats and occasionally bolted down the stairs. One day, when I rushed out to catch it, I scraped myself on the door and was left with a scar."
     },
     {
       "src": "images/works/photography/img-8520-post.webp",
@@ -98,8 +98,8 @@
       "caption": "",
       "cropScale": 1,
       "cropPosition": "center",
-      "photographyDescription": "IMG_8525\n退屈で暑い夏の夜、電気代が高いので、みんなが小さな部屋に押し込んでエアコンをつけ、ソファに横になって退屈そうに携帯電話を見ていて、飲み物を飲んでいた。",
-      "photographyDescriptionEn": "IMG_8525\nOn a slow, sweltering summer night, with electricity bills running high, everyone squeezed into one small air-conditioned room, lounging on the sofa scrolling through our phones and sipping cold drinks."
+      "photographyDescription": "IMG_8520\n退屈で暑い夏の夜、電気代が高いので、みんなが小さな部屋に集まってエアコンをつけ、ソファに横になって退屈そうに携帯電話を見たり、飲み物を飲んだりしていた。",
+      "photographyDescriptionEn": "IMG_8520\nOn a slow, sweltering summer night, with electricity bills running high, everyone squeezed into one small air-conditioned room, lounging on the sofa scrolling through our phones and sipping cold drinks."
     },
     {
       "src": "images/works/photography/img-8518-post.webp",
@@ -107,7 +107,7 @@
       "caption": "",
       "cropScale": 1,
       "cropPosition": "center",
-      "photographyDescription": "IMG_8518\n彼女たちの飼っている猫の中には、ジャンプ力が一番高い黒猫がいて、それだけがクローゼットの上に飛び上がることができる。ある日、この黒猫が飛び乗っているところを見つけた、彼女がすぐに黒猫を叱った。",
+      "photographyDescription": "IMG_8518\n彼女たちの飼っている猫の中には、ジャンプ力が一番高い黒猫がいて、それだけがクローゼットの上に飛び上がれる。ある日、この黒猫が飛び乗っているところを見つけ、彼女はすぐに黒猫を叱った。",
       "photographyDescriptionEn": "IMG_8518\nAmong our neighbors’ cats, one black cat was the highest jumper, the only one able to leap onto the top of the wardrobe. One day, she caught it up there and scolded it on the spot."
     },
     {
@@ -134,7 +134,7 @@
       "caption": "",
       "cropScale": 1,
       "cropPosition": "center",
-      "photographyDescription": "IMG_8921\n友人の姉からもらった炊飯器で、一度に6人分まで炊くことができる。隣人はこの炊飯器が自分のよりおいしいご飯を作ると言うので、よく彼女たちが料理をし、私たちはご飯を炊いた。",
+      "photographyDescription": "IMG_8921\n友人の姉からもらった炊飯器で、一度に6人分まで炊ける。隣人はこの炊飯器が自分のよりおいしいご飯を作ると言うので、よく彼女たちが料理をし、私たちはご飯を炊いた。",
       "photographyDescriptionEn": "IMG_8921\nThis rice cooker, handed down from a friend’s older sister, could cook enough rice for six at once. Our neighbors insisted it made better rice than theirs, so they would cook the dishes while we made the rice."
     },
     {
@@ -144,7 +144,7 @@
       "cropScale": 1,
       "cropPosition": "center",
       "photographyDescription": "IMG_8932\nルーフバルコニーに置かれていた物干し台は、雨が降ると部屋の中に丸ごと運び込まなければならない。そして、前借主が残したものなので、品質が悪く、重さが軽すぎて、風で倒れやすい。",
-      "photographyDescriptionEn": "IMG_8932\nWhenever it rained, we had to haul the entire drying rack from the rooftop terrace back indoors. Left behind by the previous tenant, it was flimsy and so light that a gust of wind knocked it over."
+      "photographyDescriptionEn": "IMG_8932\nWhenever it rained, we had to haul the entire drying rack from the rooftop terrace back indoors. Left behind by the previous tenant, it was flimsy and so light that a gust of wind could easily knock it over."
     },
     {
       "src": "images/works/photography/img-8922.webp",
@@ -159,7 +159,7 @@
       "caption": "",
       "cropScale": 1,
       "cropPosition": "center",
-      "photographyDescription": "IMG_8881\n猫が多すぎるので、ボウルは一つでは足りない、いくつかのボウルを追加した。しかし、猫はいつもキャットフードをボウルの外に出して、ルーフバルコニーの鉢植えのアリを引き寄せていた。",
+      "photographyDescription": "IMG_8881\n猫が多すぎるので、ボウルは一つでは足りず、いくつか追加した。しかし、猫はいつもキャットフードをボウルの外に出して、ルーフバルコニーの鉢植えのアリを引き寄せていた。",
       "photographyDescriptionEn": "IMG_8881\nWith so many cats, a single dish was never enough, so we lined up several extra bowls. Still, the cats kept batting kibble onto the floor, drawing ants straight out of the potted plants on the terrace."
     },
     {
@@ -184,7 +184,7 @@
       "caption": "",
       "cropScale": 1,
       "cropPosition": "center",
-      "photographyDescription": "IMG_8402\n部屋、ルーフバルコニー、廊下。ルーフバルコニーと廊下の間のドアにはロックが無く、猫は階下に入れないため、ドアにはロープが結ばれていた。ドアは通常バケツで固定され、全員が外出するときは外側にロープが結ばれた。彼女は干し物を集めに外に出ようとしていた。",
+      "photographyDescription": "IMG_8402\n部屋、ルーフバルコニー、廊下。ルーフバルコニーと廊下の間のドアにはロックが無く、猫が階下へ出ないように、ドアにはロープが結ばれていた。ドアは通常バケツで固定され、全員が外出するときは外側にロープが結ばれた。彼女は干し物を集めに外に出ようとしていた。",
       "photographyDescriptionEn": "IMG_8402\nApartment, rooftop terrace, hallway. The door between the terrace and hallway had no lock, so to keep the cats from escaping downstairs, we rigged it with a rope. Ordinarily a bucket propped it shut, and when everyone went out we tied the rope from the outside. Here she was stepping out to gather the laundry."
     }
   ],

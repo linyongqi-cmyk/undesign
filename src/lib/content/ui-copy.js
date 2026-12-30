@@ -2,10 +2,13 @@ import { normalizeLocale } from './locale.js';
 
 const COPY = {
   en: {
-    siteDescription: 'Portfolio of Lin Yongqi — product, furniture, research and visual design.',
+    siteDescription: 'Portfolio of Lin Yongqi: product, furniture, research, and visual design.',
     ogLocale: 'en_US',
     homeTitle: 'Design Portfolio',
+    homeHeroAria: 'Lin Yongqi design portfolio',
     aboutTitle: 'About',
+    portraitAlt: (name) => `Portrait of ${name}`,
+    biographyLanguageAria: 'Biography language',
     contactTitle: 'Contact',
     openMenu: 'Open menu',
     closeMenu: 'Close menu',
@@ -43,10 +46,13 @@ const COPY = {
     },
   },
   ja: {
-    siteDescription: '林永祺（Lin Yongqi）のポートフォリオ — プロダクト、家具、リサーチ、ビジュアルデザイン。',
+    siteDescription: '林永祺（Lin Yongqi）のポートフォリオ：プロダクト、家具、リサーチ、ビジュアルデザイン。',
     ogLocale: 'ja_JP',
     homeTitle: 'Design Portfolio',
+    homeHeroAria: '林永祺（Lin Yongqi）デザインポートフォリオ',
     aboutTitle: 'About',
+    portraitAlt: (name) => `${name} のポートレート`,
+    biographyLanguageAria: 'プロフィール本文の言語',
     contactTitle: 'Contact',
     openMenu: 'メニューを開く',
     closeMenu: 'メニューを閉じる',

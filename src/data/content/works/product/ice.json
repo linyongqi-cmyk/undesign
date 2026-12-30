@@ -14,7 +14,7 @@
         "「つけたら、テクスチャーが見える照明器具」をコンセプトに作った作品。\n見た目は滑らかな正六面体だが、内部に複雑な仕組みがある。その仕組みによって、内部の光源をつけると、きれいなテクスチャーが浮かび上がる。"
       ],
       "textEn": [
-        "Conceived as a lighting fixture whose texture reveals itself only when switched on.\nFrom the outside it appears to be a smooth cube, yet an intricate internal structure lies within. When the light turns on, that inner geometry casts luminous patterns across the surface."
+        "Conceived as a lighting fixture whose texture appears only when switched on.\nFrom the outside it looks like a smooth cube, yet a complex structure sits inside. When the internal light turns on, a crisp texture emerges across the surface."
       ]
     },
     {
@@ -37,14 +37,10 @@
     {
       "kind": "note",
       "text": [
-        "\"There is a crack in everything — that's how the light gets in.\"\n（Leonard Cohen, Anthem, 1992）",
-        "",
-        ""
+        "\"There is a crack in everything — that's how the light gets in.\"\n（Leonard Cohen, Anthem, 1992）"
       ],
       "textEn": [
-        "“There is a crack in everything, that’s how the light gets in.”\n(Leonard Cohen, “Anthem,” 1992)",
-        "",
-        ""
+        "“There is a crack in everything, that’s how the light gets in.”\n(Leonard Cohen, “Anthem,” 1992)"
       ]
     }
   ],
